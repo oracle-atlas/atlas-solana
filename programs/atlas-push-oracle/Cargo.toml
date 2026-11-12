@@ -1,0 +1,18 @@
+[package]
+name = "atlas-push-oracle"
+description = "Atlas Push Oracle Solana program (Pinocchio)"
+license = "BUSL-1.1"
+publish = false
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+pinocchio = { workspace = true }
+atlas-push-oracle-interface = { workspace = true }
+
+[lints]
+workspace = true

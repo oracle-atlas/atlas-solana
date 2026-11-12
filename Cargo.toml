@@ -1,0 +1,34 @@
+[workspace]
+resolver = "2"
+members = [
+    "programs/atlas-push-oracle",
+    "push-oracle/interface",
+    "push-oracle/sdk",
+    "push-oracle/anchor",
+    "pull-verifier/interface",
+    "pull-verifier/sdk",
+    "pull-verifier/anchor",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+authors = ["Atlas Oracle"]
+repository = "https://github.com/oracle-atlas/atlas-solana"
+homepage = "https://github.com/oracle-atlas/atlas-solana"
+keywords = ["solana", "oracle", "price-feed", "atlas"]
+categories = ["cryptography::cryptocurrencies", "no-std"]
+
+[workspace.dependencies]
+pinocchio = "=0.11.2"
+atlas-push-oracle-interface = { path = "push-oracle/interface", version = "=0.0.1" }
+atlas-push-oracle-sdk = { path = "push-oracle/sdk", version = "=0.0.1" }
+atlas-pull-verifier-interface = { path = "pull-verifier/interface", version = "=0.0.1" }
+atlas-pull-verifier-sdk = { path = "pull-verifier/sdk", version = "=0.0.1" }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

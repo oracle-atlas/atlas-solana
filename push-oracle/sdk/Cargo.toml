@@ -1,0 +1,14 @@
+[package]
+name = "atlas-push-oracle-sdk"
+description = "Consumer SDK for reading Atlas Push Oracle price feeds on Solana (framework-agnostic, no_std)"
+readme = "README.md"
+license = "MIT"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+atlas-push-oracle-interface = { workspace = true }
