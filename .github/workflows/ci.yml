@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  SOLANA_VERSION: v4.3.2
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+
+      # Agave CLI (cargo-build-sbf) and the platform-tools it downloads on first build.
+      - name: Cache Solana toolchain
+        id: solana-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.local/share/solana
+            ~/.cache/solana
+          key: solana-${{ env.SOLANA_VERSION }}-${{ runner.os }}
+
+      - name: Install Solana toolchain
+        if: steps.solana-cache.outputs.cache-hit != 'true'
+        run: sh -c "$(curl -sSfL https://release.anza.xyz/${SOLANA_VERSION}/install)"
+
+      - name: Add Solana to PATH
+        run: echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Lint
+        run: |
+          for crate in \
+            atlas-push-oracle \
+            atlas-push-oracle-interface \
+            atlas-push-oracle-sdk \
+            atlas-push-oracle-anchor \
+            atlas-pull-verifier-interface \
+            atlas-pull-verifier-sdk \
+            atlas-pull-verifier-anchor; do
+            just lint "$crate"
+          done
+
+      - name: Test
+        run: just test atlas-push-oracle
