@@ -1,0 +1,36 @@
+# Atlas Solana developer commands. Run `just` to list them.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# List available recipes.
+default:
+    @just --list
+
+# Example: just build atlas-push-oracle
+# Build one program for SBF v3 (built alone so other programs' features don't leak in).
+build program:
+    cargo build-sbf --manifest-path programs/{{program}}/Cargo.toml --arch v3
+
+# Example: just size atlas-push-oracle
+# Build a program and print the size of its .so.
+size program: (build program)
+    @wc -c < target/deploy/{{replace(program, '-', '_')}}.so | awk '{ printf "%d bytes (%.2f KiB)\n", $1, $1 / 1024 }'
+
+# Example: just test atlas-push-oracle
+# Build a program, then run its tests (tests load the built .so).
+test program: (build program)
+    cargo test -p {{program}}
+
+# Example: just lint atlas-push-oracle
+# Check formatting, clippy and (for programs) SBF compiler warnings and stack-frame overflows for one crate.
+lint crate:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cargo fmt -p {{crate}} --check
+    cargo clippy -p {{crate}} --all-targets -- -D warnings
+    if [ -d programs/{{crate}} ]; then
+        # Clippy only sees the empty host crate (and the tests) and is not shipped
+        # for SBF. The on-chain code is checked through the SBF build's warnings.
+        out=$(cargo build-sbf --manifest-path programs/{{crate}}/Cargo.toml --arch v3 2>&1) || { echo "$out"; exit 1; }
+        if grep -qE '^warning: `[^`]+` \(lib\) generated|overflows the maximum allowed frame space' <<<"$out"; then echo "$out"; exit 1; fi
+    fi

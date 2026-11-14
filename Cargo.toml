@@ -11,20 +11,26 @@ members = [
 ]
 
 [workspace.package]
-version = "0.0.1"
 edition = "2021"
-authors = ["Atlas Oracle"]
 repository = "https://github.com/oracle-atlas/atlas-solana"
-homepage = "https://github.com/oracle-atlas/atlas-solana"
 keywords = ["solana", "oracle", "price-feed", "atlas"]
 categories = ["cryptography::cryptocurrencies", "no-std"]
 
 [workspace.dependencies]
-pinocchio = "=0.11.2"
-atlas-push-oracle-interface = { path = "push-oracle/interface", version = "=0.0.1" }
-atlas-push-oracle-sdk = { path = "push-oracle/sdk", version = "=0.0.1" }
-atlas-pull-verifier-interface = { path = "pull-verifier/interface", version = "=0.0.1" }
-atlas-pull-verifier-sdk = { path = "pull-verifier/sdk", version = "=0.0.1" }
+pinocchio = { version = "=0.11.2", default-features = false }
+pinocchio-system = "=0.6.1"
+# Test-only (dev-dependencies). Add mollusk-svm-bencher =0.16.4 with the CU bench.
+# mollusk 0.17.x (agave 4.4) cannot share a lockfile with litesvm 0.18.x
+# (agave 4.3), and pinocchio 0.12 cannot share one with litesvm 0.18.2.
+mollusk-svm = "=0.16.4"
+litesvm = "=0.18.2"
+# Internal crates: path-only during development. Before publishing to
+# crates.io, add `version = "..."` matching each crate's own version
+# (`cargo publish` refuses path-only dependencies).
+atlas-push-oracle-interface = { path = "push-oracle/interface" }
+atlas-push-oracle-sdk = { path = "push-oracle/sdk" }
+atlas-pull-verifier-interface = { path = "pull-verifier/interface" }
+atlas-pull-verifier-sdk = { path = "pull-verifier/sdk" }
 
 [profile.release]
 lto = "fat"

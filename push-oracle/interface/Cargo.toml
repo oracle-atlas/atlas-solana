@@ -3,11 +3,13 @@ name = "atlas-push-oracle-interface"
 description = "On-chain protocol definitions (account layouts, instructions, events) for the Atlas Push Oracle Solana program"
 readme = "README.md"
 license = "MIT"
-version.workspace = true
+version = "0.0.1"
 edition.workspace = true
 repository.workspace = true
-homepage.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
+
+[lints]
+workspace = true

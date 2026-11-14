@@ -1,0 +1,22 @@
+//! Event tags (first byte of `sol_log_data` payloads).
+
+/// Batch price update: followed by the raw update entries.
+pub const PRICES_UPDATED: u8 = 0;
+/// Initialized: `owner(32)`.
+pub const INITIALIZED: u8 = 1;
+/// Admin changed: `target(32) | enabled(1)`.
+pub const ADMIN_SET: u8 = 2;
+/// Reporter changed: `target(32) | enabled(1)`.
+pub const REPORTER_SET: u8 = 3;
+/// Owner transferred: `old_owner(32) | new_owner(32)`.
+pub const OWNER_TRANSFERRED: u8 = 4;
+/// Feed created: `feed_id(4) | decimals(1) | description(16)`.
+pub const FEED_CREATED: u8 = 5;
+/// Feed closed: `feed_id(4) | recipient(32) | refunded_lamports(8)`.
+pub const FEED_CLOSED: u8 = 6;
+/// Error event, emitted before an instruction fails:
+/// `0xFF | error_code(4 LE) | error-specific params`.
+pub const ERROR: u8 = 0xFF;
+
+/// Length of the `initialized` event.
+pub const INITIALIZED_LEN: usize = 1 + crate::ADDRESS_LEN;

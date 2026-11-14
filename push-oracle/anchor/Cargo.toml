@@ -3,12 +3,14 @@ name = "atlas-push-oracle-anchor"
 description = "Anchor adapter for Atlas Push Oracle price feeds on Solana"
 readme = "README.md"
 license = "MIT"
-version.workspace = true
+version = "0.0.1"
 edition.workspace = true
 repository.workspace = true
-homepage.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
 atlas-push-oracle-sdk = { workspace = true }
+
+[lints]
+workspace = true

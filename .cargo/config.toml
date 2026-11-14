@@ -1,0 +1,8 @@
+# Mollusk tests load `<SBF_OUT_DIR>/atlas_push_oracle.so`. Point it at the
+# workspace `target/deploy` produced by `cargo build-sbf`. An existing
+# `SBF_OUT_DIR` in the environment takes precedence.
+[env]
+SBF_OUT_DIR = { value = "target/deploy", relative = true }
+# Mollusk enables debug runtime logs unless RUST_LOG is set. Keep test output
+# quiet, set RUST_LOG explicitly to see them.
+RUST_LOG = "error"
