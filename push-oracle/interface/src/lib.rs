@@ -33,6 +33,9 @@ pub mod seeds {
 pub const FEED_ID_LEN: usize = 4;
 /// Length of an address (public key) in bytes.
 pub const ADDRESS_LEN: usize = 32;
+/// The all-zero address (the System Program ID). Marks an empty role slot
+/// and cannot be the Owner, an Admin or a Reporter.
+pub const ZERO_ADDRESS: [u8; ADDRESS_LEN] = [0; ADDRESS_LEN];
 /// Length of a 48-bit timestamp in bytes.
 pub const TIMESTAMP_LEN: usize = 6;
 /// Maximum value of a 48-bit timestamp.

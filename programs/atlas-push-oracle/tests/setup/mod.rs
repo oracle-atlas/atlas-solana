@@ -1,20 +1,65 @@
 //! Shared Mollusk test helpers.
+// Each test file compiles this module separately and uses only part of it.
+#![allow(dead_code)]
 
 use {
-    atlas_push_oracle_interface::seeds,
+    atlas_push_oracle_interface::{
+        discriminator,
+        error::PushOracleError,
+        seeds,
+        state::{Config, Pod},
+        MAX_ADMINS, MAX_REPORTERS,
+    },
     base64::{engine::general_purpose::STANDARD, Engine},
-    mollusk_svm::{result::InstructionResult, Mollusk},
+    mollusk_svm::{
+        result::{Check, InstructionResult},
+        Mollusk,
+    },
     solana_account::Account,
     solana_address::Address,
-    solana_loader_v3_interface::state::UpgradeableLoaderState,
+    solana_instruction::{AccountMeta, Instruction},
+    solana_program_error::ProgramError,
     solana_svm_log_collector::LogCollector,
 };
 
 /// Arbitrary program ID used in tests.
 pub const PROGRAM_ID: Address = Address::new_from_array([0xA7; 32]);
 
-/// Length of the placeholder program bytes after the ProgramData header.
-const PROGRAM_BYTES_LEN: usize = 64;
+/// One instruction call: data, account metas and account states.
+/// Each test file builds its valid call in `impl Case`.
+pub struct Case {
+    pub data: Vec<u8>,
+    pub metas: Vec<AccountMeta>,
+    pub accounts: Vec<(Address, Account)>,
+}
+
+impl Case {
+    /// Puts `account` at `address` in position `index`, keeping its signer
+    /// and writable flags.
+    pub fn replace(&mut self, index: usize, address: Address, account: Account) {
+        self.metas[index].pubkey = address;
+        self.accounts[index] = (address, account);
+    }
+
+    pub fn instruction(&self) -> Instruction {
+        Instruction::new_with_bytes(PROGRAM_ID, &self.data, self.metas.clone())
+    }
+
+    pub fn run(&self, mollusk: &Mollusk) -> InstructionResult {
+        mollusk.process_instruction(&self.instruction(), &self.accounts)
+    }
+
+    /// Asserts the call fails with `error` and emits no event.
+    pub fn expect_err(&self, error: PushOracleError) {
+        let mollusk = mollusk();
+        mollusk.process_and_validate_instruction(
+            &self.instruction(),
+            &self.accounts,
+            &[Check::err(ProgramError::Custom(error.code()))],
+        );
+        assert!(take_events(&mollusk).is_empty());
+    }
+}
 
 /// Creates a Mollusk instance with the program loaded and logs captured.
 /// The `.so` is found via `SBF_OUT_DIR`, set in `.cargo/config.toml`.
@@ -50,6 +95,11 @@ pub fn system_account(lamports: u64) -> Account {
     Account::new(lamports, 0, &solana_sdk_ids::system_program::id())
 }
 
+/// Asserts the instruction succeeded.
+pub fn assert_ok(result: &InstructionResult) {
+    assert!(result.program_result.is_ok(), "{:?}", result.program_result);
+}
+
 /// Returns the post-execution state of the account at `address`.
 pub fn resulting_account(result: &InstructionResult, address: &Address) -> Account {
     result
@@ -61,6 +111,40 @@ pub fn resulting_account(result: &InstructionResult, address: &Address) -> Accou
 /// Canonical Config PDA.
 pub fn config_address() -> Address {
     Address::find_program_address(&[seeds::CONFIG], &PROGRAM_ID).0
+}
+
+/// Initialized Config account with the given roles.
+pub fn config_account(owner: Address, admins: &[Address], reporters: &[Address]) -> Account {
+    assert!(admins.len() <= MAX_ADMINS, "Too many admins for Config");
+    assert!(
+        reporters.len() <= MAX_REPORTERS,
+        "Too many reporters for Config"
+    );
+    let mut data = vec![0; Config::LEN];
+    let config =
+        Config::from_bytes_mut(&mut data).expect("Failed to view Config data, wrong length");
+    config.discriminator = discriminator::CONFIG;
+    config.owner = owner.to_bytes();
+    config.admin_count = admins.len() as u8;
+    for (slot, admin) in config.admins.iter_mut().zip(admins) {
+        *slot = admin.to_bytes();
+    }
+    config.reporter_count = reporters.len() as u8;
+    for (slot, reporter) in config.reporters.iter_mut().zip(reporters) {
+        *slot = reporter.to_bytes();
+    }
+    Account {
+        lamports: 1_000_000_000,
+        data,
+        owner: PROGRAM_ID,
+        executable: false,
+        rent_epoch: 0,
+    }
+}
+
+/// Views the data of a Config account.
+pub fn config_state(account: &Account) -> &Config {
+    Config::from_bytes(&account.data).expect("Failed to view Config data, wrong length")
 }
 
 /// PDA of `seeds` derived with the first valid bump below the canonical one.
@@ -75,45 +159,4 @@ pub fn non_canonical_pda(seeds: &[&[u8]], program_id: &Address) -> Address {
             Address::create_program_address(&seeds_with_bump, program_id).ok()
         })
         .expect("Failed to find a non-canonical bump")
-}
-
-/// ProgramData address of `PROGRAM_ID`.
-pub fn program_data_address() -> Address {
-    Address::find_program_address(
-        &[PROGRAM_ID.as_ref()],
-        &solana_sdk_ids::bpf_loader_upgradeable::id(),
-    )
-    .0
-}
-
-/// Loader v3 ProgramData account with the given upgrade authority.
-pub fn program_data_account(upgrade_authority: Option<Address>) -> Account {
-    let mut data =
-        vec![0; UpgradeableLoaderState::size_of_programdata_metadata() + PROGRAM_BYTES_LEN];
-    write_program_data_state(&mut data, upgrade_authority);
-    Account {
-        lamports: 1_000_000_000,
-        data,
-        owner: solana_sdk_ids::bpf_loader_upgradeable::id(),
-        executable: false,
-        rent_epoch: 0,
-    }
-}
-
-/// Loader v3 ProgramData account whose authority `previous` was removed.
-/// Like the loader, `None` is written over the old state, so `previous`
-/// stays in the authority bytes.
-pub fn program_data_account_with_removed_authority(previous: Address) -> Account {
-    let mut account = program_data_account(Some(previous));
-    write_program_data_state(&mut account.data, None);
-    account
-}
-
-/// Serializes the ProgramData state into the header of `data`.
-fn write_program_data_state(data: &mut [u8], upgrade_authority: Option<Address>) {
-    let state = UpgradeableLoaderState::ProgramData {
-        slot: 0,
-        upgrade_authority_address: upgrade_authority,
-    };
-    bincode::serialize_into(data, &state).expect("Failed to serialize the ProgramData state");
 }

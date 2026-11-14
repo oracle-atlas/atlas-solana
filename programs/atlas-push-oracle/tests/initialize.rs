@@ -10,21 +10,22 @@ use {
         instruction::INITIALIZE,
         seeds,
         state::{Config, Pod},
+        ZERO_ADDRESS,
     },
     mollusk_svm::{
         program::{create_program_account_loader_v3, keyed_account_for_system_program},
-        result::{Check, InstructionResult},
-        Mollusk,
+        result::InstructionResult,
     },
     setup::*,
     solana_account::Account,
     solana_address::Address,
-    solana_instruction::{AccountMeta, Instruction},
+    solana_instruction::AccountMeta,
     solana_loader_v3_interface::state::UpgradeableLoaderState,
-    solana_program_error::ProgramError,
 };
 
 const AUTHORITY: Address = Address::new_from_array([0x11; 32]);
+/// Starting balance of the authority, enough to pay the Config rent.
+const AUTHORITY_LAMPORTS: u64 = 10_000_000_000;
 
 // Account positions in `initialize`.
 const AUTHORITY_INDEX: usize = 0;
@@ -32,12 +33,6 @@ const CONFIG_INDEX: usize = 1;
 const PROGRAM_INDEX: usize = 2;
 const PROGRAM_DATA_INDEX: usize = 3;
 const SYSTEM_PROGRAM_INDEX: usize = 4;
-
-struct Case {
-    data: Vec<u8>,
-    metas: Vec<AccountMeta>,
-    accounts: Vec<(Address, Account)>,
-}
 
 impl Case {
     /// A valid `initialize` call.
@@ -53,7 +48,7 @@ impl Case {
                 AccountMeta::new_readonly(system_program_id, false),
             ],
             accounts: vec![
-                (AUTHORITY, system_account(10_000_000_000)),
+                (AUTHORITY, system_account(AUTHORITY_LAMPORTS)),
                 (config_address(), Account::default()),
                 (PROGRAM_ID, create_program_account_loader_v3(&PROGRAM_ID)),
                 (
@@ -64,56 +59,79 @@ impl Case {
             ],
         }
     }
+}
 
-    /// Puts `account` at `address` in position `index`, keeping its signer
-    /// and writable flags.
-    fn replace(&mut self, index: usize, address: Address, account: Account) {
-        self.metas[index].pubkey = address;
-        self.accounts[index] = (address, account);
-    }
+/// Length of the placeholder program bytes after the ProgramData header.
+const PROGRAM_BYTES_LEN: usize = 64;
 
-    fn instruction(&self) -> Instruction {
-        Instruction::new_with_bytes(PROGRAM_ID, &self.data, self.metas.clone())
-    }
+/// ProgramData address of `PROGRAM_ID`.
+fn program_data_address() -> Address {
+    Address::find_program_address(
+        &[PROGRAM_ID.as_ref()],
+        &solana_sdk_ids::bpf_loader_upgradeable::id(),
+    )
+    .0
+}
 
-    fn run(&self, mollusk: &Mollusk) -> InstructionResult {
-        mollusk.process_instruction(&self.instruction(), &self.accounts)
+/// Loader v3 ProgramData account with the given upgrade authority.
+fn program_data_account(upgrade_authority: Option<Address>) -> Account {
+    let mut data =
+        vec![0; UpgradeableLoaderState::size_of_programdata_metadata() + PROGRAM_BYTES_LEN];
+    write_program_data_state(&mut data, upgrade_authority);
+    Account {
+        lamports: 1_000_000_000,
+        data,
+        owner: solana_sdk_ids::bpf_loader_upgradeable::id(),
+        executable: false,
+        rent_epoch: 0,
     }
+}
 
-    /// Asserts the call fails with `error` and emits no event.
-    fn expect_err(&self, error: PushOracleError) {
-        let mollusk = mollusk();
-        mollusk.process_and_validate_instruction(
-            &self.instruction(),
-            &self.accounts,
-            &[Check::err(ProgramError::Custom(error.code()))],
-        );
-        assert!(take_events(&mollusk).is_empty());
-    }
+/// Loader v3 ProgramData account whose authority `previous` was removed.
+/// Like the loader, `None` is written over the old state, so `previous`
+/// stays in the authority bytes.
+fn program_data_account_with_removed_authority(previous: Address) -> Account {
+    let mut account = program_data_account(Some(previous));
+    write_program_data_state(&mut account.data, None);
+    account
+}
+
+/// Serializes the ProgramData state into the header of `data`.
+fn write_program_data_state(data: &mut [u8], upgrade_authority: Option<Address>) {
+    let state = UpgradeableLoaderState::ProgramData {
+        slot: 0,
+        upgrade_authority_address: upgrade_authority,
+    };
+    bincode::serialize_into(data, &state).expect("Failed to serialize the ProgramData state");
 }
 
 fn assert_initialized(result: &InstructionResult) {
     let config = resulting_account(result, &config_address());
     assert_eq!(config.owner, PROGRAM_ID);
     assert_eq!(config.data.len(), Config::LEN);
-    let state = Config::from_bytes(&config.data).expect("Failed to view Config data, wrong length");
+    let state = config_state(&config);
     assert_eq!(state.discriminator, discriminator::CONFIG);
     assert_eq!(state.owner, AUTHORITY.to_bytes());
     assert_eq!(state.reporter_count, 0);
     assert_eq!(state.admin_count, 0);
-    assert!(state.reporters.iter().all(|r| r == &[0; 32]));
-    assert!(state.admins.iter().all(|a| a == &[0; 32]));
+    assert!(state.reporters.iter().all(|r| r == &ZERO_ADDRESS));
+    assert!(state.admins.iter().all(|a| a == &ZERO_ADDRESS));
 }
 
 #[test]
-fn initializes_config() {
+fn creates_config_owned_by_upgrade_authority() {
     let mollusk = mollusk();
     let result = Case::valid().run(&mollusk);
-    assert!(result.program_result.is_ok(), "{:?}", result.program_result);
+    assert_ok(&result);
     assert_initialized(&result);
 
     let rent = mollusk.sysvars.rent.minimum_balance(Config::LEN);
     assert_eq!(resulting_account(&result, &config_address()).lamports, rent);
+    // The authority pays the full rent.
+    assert_eq!(
+        resulting_account(&result, &AUTHORITY).lamports,
+        AUTHORITY_LAMPORTS - rent
+    );
 
     let mut expected_event = vec![event::INITIALIZED];
     expected_event.extend_from_slice(AUTHORITY.as_ref());
@@ -122,25 +140,30 @@ fn initializes_config() {
 }
 
 #[test]
-fn initializes_prefunded_config_below_rent() {
+fn tops_up_prefunded_config_to_rent_exemption() {
     let mut case = Case::valid();
     case.accounts[CONFIG_INDEX].1 = system_account(1_000);
     let mollusk = mollusk();
     let result = case.run(&mollusk);
-    assert!(result.program_result.is_ok(), "{:?}", result.program_result);
+    assert_ok(&result);
     assert_initialized(&result);
     let rent = mollusk.sysvars.rent.minimum_balance(Config::LEN);
     assert_eq!(resulting_account(&result, &config_address()).lamports, rent);
+    // The authority pays only the shortfall.
+    assert_eq!(
+        resulting_account(&result, &AUTHORITY).lamports,
+        AUTHORITY_LAMPORTS - (rent - 1_000)
+    );
 }
 
 #[test]
-fn initializes_prefunded_config_above_rent() {
+fn keeps_excess_balance_of_prefunded_config() {
     let mollusk = mollusk();
     let rent = mollusk.sysvars.rent.minimum_balance(Config::LEN);
     let mut case = Case::valid();
     case.accounts[CONFIG_INDEX].1 = system_account(rent + 12_345);
     let result = case.run(&mollusk);
-    assert!(result.program_result.is_ok(), "{:?}", result.program_result);
+    assert_ok(&result);
     assert_initialized(&result);
     // Excess balance is kept, nothing more is charged.
     assert_eq!(
@@ -149,19 +172,19 @@ fn initializes_prefunded_config_above_rent() {
     );
     assert_eq!(
         resulting_account(&result, &AUTHORITY).lamports,
-        10_000_000_000
+        AUTHORITY_LAMPORTS
     );
 }
 
 #[test]
-fn rejects_wrong_data_length() {
+fn rejects_data_not_1_byte() {
     let mut case = Case::valid();
     case.data.push(0);
     case.expect_err(PushOracleError::InvalidInstructionDataLength);
 }
 
 #[test]
-fn rejects_missing_account() {
+fn rejects_fewer_than_five_accounts() {
     let mut case = Case::valid();
     case.metas.pop();
     case.accounts.pop();
@@ -169,7 +192,7 @@ fn rejects_missing_account() {
 }
 
 #[test]
-fn rejects_extra_account() {
+fn rejects_more_than_five_accounts() {
     let mut case = Case::valid();
     let extra = Address::new_unique();
     case.metas.push(AccountMeta::new_readonly(extra, false));
@@ -178,7 +201,7 @@ fn rejects_extra_account() {
 }
 
 #[test]
-fn rejects_missing_signature() {
+fn rejects_authority_that_did_not_sign() {
     let mut case = Case::valid();
     case.metas[AUTHORITY_INDEX].is_signer = false;
     case.expect_err(PushOracleError::MissingSignature);
@@ -192,14 +215,14 @@ fn rejects_readonly_authority() {
 }
 
 #[test]
-fn rejects_readonly_config() {
+fn rejects_readonly_config_account() {
     let mut case = Case::valid();
     case.metas[CONFIG_INDEX].is_writable = false;
     case.expect_err(PushOracleError::AccountNotWritable);
 }
 
 #[test]
-fn rejects_wrong_system_program() {
+fn rejects_wrong_system_program_address() {
     let mut case = Case::valid();
     case.replace(
         SYSTEM_PROGRAM_INDEX,
@@ -210,7 +233,7 @@ fn rejects_wrong_system_program() {
 }
 
 #[test]
-fn rejects_wrong_program_account() {
+fn rejects_program_account_not_at_program_id() {
     let mut case = Case::valid();
     case.replace(
         PROGRAM_INDEX,
@@ -221,7 +244,7 @@ fn rejects_wrong_program_account() {
 }
 
 #[test]
-fn rejects_truncated_program_account() {
+fn rejects_program_account_shorter_than_36_bytes() {
     let mut case = Case::valid();
     case.accounts[PROGRAM_INDEX]
         .1
@@ -231,7 +254,7 @@ fn rejects_truncated_program_account() {
 }
 
 #[test]
-fn rejects_program_data_at_wrong_address() {
+fn rejects_program_data_not_recorded_in_program_account() {
     let mut case = Case::valid();
     case.replace(
         PROGRAM_DATA_INDEX,
@@ -258,7 +281,7 @@ fn rejects_signer_that_is_not_upgrade_authority() {
 }
 
 #[test]
-fn rejects_non_canonical_config_address() {
+fn rejects_config_at_non_canonical_pda() {
     let mut case = Case::valid();
     case.replace(
         CONFIG_INDEX,
@@ -269,10 +292,10 @@ fn rejects_non_canonical_config_address() {
 }
 
 #[test]
-fn rejects_second_initialization() {
+fn rejects_initializing_twice() {
     let mollusk = mollusk();
     let first = Case::valid().run(&mollusk);
-    assert!(first.program_result.is_ok(), "{:?}", first.program_result);
+    assert_ok(&first);
 
     let mut case = Case::valid();
     case.accounts[CONFIG_INDEX].1 = resulting_account(&first, &config_address());

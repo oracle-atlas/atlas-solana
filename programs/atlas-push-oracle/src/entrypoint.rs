@@ -3,7 +3,7 @@
 use {
     crate::{
         error::{custom, PushOracleError},
-        processor,
+        processor::{self, set_role::Role},
     },
     atlas_push_oracle_interface::instruction,
     pinocchio::{
@@ -28,6 +28,12 @@ fn process_instruction(
     match data.first() {
         Some(&instruction::INITIALIZE) => {
             processor::initialize::process(program_id, accounts, data)
+        }
+        Some(&instruction::SET_ADMIN) => {
+            processor::set_role::process(program_id, accounts, data, Role::Admin)
+        }
+        Some(&instruction::SET_REPORTER) => {
+            processor::set_role::process(program_id, accounts, data, Role::Reporter)
         }
         _ => Err(custom(PushOracleError::InvalidInstruction)),
     }

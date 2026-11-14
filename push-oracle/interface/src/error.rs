@@ -18,9 +18,9 @@ pub enum PushOracleError {
     MissingSignature = 3,
     /// An account that must be writable is not.
     AccountNotWritable = 4,
-    /// The System Program account is not the System Program.
+    /// The account passed as the System Program has the wrong address.
     InvalidSystemProgram = 5,
-    /// The Program account is not this program.
+    /// The Program account's address is not this program's ID.
     InvalidProgramAccount = 6,
     /// The ProgramData account is not the one recorded in the Program account.
     InvalidProgramDataAddress = 7,
@@ -32,6 +32,20 @@ pub enum PushOracleError {
     InvalidConfigAddress = 10,
     /// The Config account already exists.
     AlreadyInitialized = 11,
+    /// The `enabled` flag is neither 0 nor 1.
+    InvalidEnabledFlag = 12,
+    /// The all-zero address cannot be the Owner, an Admin or a Reporter.
+    ZeroAddressNotAllowed = 13,
+    /// The Config account has the wrong owner, length or discriminator.
+    InvalidConfigAccount = 14,
+    /// The signer is not the Owner recorded in Config.
+    NotOwner = 15,
+    /// The address already holds this role.
+    RoleAlreadyAssigned = 16,
+    /// All slots of this role are taken.
+    RoleCapacityFull = 17,
+    /// The address does not hold this role.
+    RoleNotFound = 18,
 }
 
 impl PushOracleError {
