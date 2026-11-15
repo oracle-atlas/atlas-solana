@@ -7,8 +7,8 @@ use {
         discriminator,
         error::PushOracleError,
         seeds,
-        state::{Config, Pod},
-        MAX_ADMINS, MAX_REPORTERS,
+        state::{Config, Feed, Pod},
+        FEED_ID_LEN, MAX_ADMINS, MAX_REPORTERS,
     },
     base64::{engine::general_purpose::STANDARD, Engine},
     mollusk_svm::{
@@ -145,6 +145,27 @@ pub fn config_account(owner: Address, admins: &[Address], reporters: &[Address])
 /// Views the data of a Config account.
 pub fn config_state(account: &Account) -> &Config {
     Config::from_bytes(&account.data).expect("Failed to view Config data, wrong length")
+}
+
+/// Canonical Feed PDA of `feed_id`.
+pub fn feed_address(feed_id: [u8; FEED_ID_LEN]) -> Address {
+    Address::find_program_address(&[&feed_id], &PROGRAM_ID).0
+}
+
+/// Views the data of a Feed account.
+pub fn feed_state(account: &Account) -> &Feed {
+    Feed::from_bytes(&account.data).expect("Failed to view Feed data, wrong length")
+}
+
+/// Closed Feed account: the discriminator byte only.
+pub fn closed_feed_account() -> Account {
+    Account {
+        lamports: 1_000_000_000,
+        data: vec![discriminator::CLOSED_FEED],
+        owner: PROGRAM_ID,
+        executable: false,
+        rent_epoch: 0,
+    }
 }
 
 /// PDA of `seeds` derived with the first valid bump below the canonical one.

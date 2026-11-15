@@ -48,6 +48,16 @@ pub enum PushOracleError {
     RoleNotFound = 18,
     /// The new Owner is already the Owner.
     NewOwnerIsCurrentOwner = 19,
+    /// The description is longer than 16 bytes.
+    DescriptionTooLong = 20,
+    /// The signer is not an Admin.
+    NotAdmin = 21,
+    /// The Feed account is not the canonical Feed PDA of the feed ID.
+    InvalidFeedAddress = 22,
+    /// The Feed account already exists.
+    FeedAlreadyExists = 23,
+    /// The feed was closed and cannot be created again.
+    FeedClosed = 24,
 }
 
 impl PushOracleError {

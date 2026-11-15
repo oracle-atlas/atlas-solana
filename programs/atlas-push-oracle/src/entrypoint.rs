@@ -38,6 +38,9 @@ fn process_instruction(
         Some(&instruction::TRANSFER_OWNER) => {
             processor::transfer_owner::process(program_id, accounts, data)
         }
+        Some(&instruction::CREATE_FEED) => {
+            processor::create_feed::process(program_id, accounts, data)
+        }
         _ => Err(custom(PushOracleError::InvalidInstruction)),
     }
 }

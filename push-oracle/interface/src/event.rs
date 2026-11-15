@@ -10,7 +10,7 @@ pub const ADMIN_SET: u8 = 2;
 pub const REPORTER_SET: u8 = 3;
 /// Owner transferred: `old_owner(32) | new_owner(32)`.
 pub const OWNER_TRANSFERRED: u8 = 4;
-/// Feed created: `feed_id(4) | decimals(1) | description(16)`.
+/// Feed created: `feed_id(4) | decimals(1) | desc_len(1) | description(desc_len)`.
 pub const FEED_CREATED: u8 = 5;
 /// Feed closed: `feed_id(4) | recipient(32) | refunded_lamports(8)`.
 pub const FEED_CLOSED: u8 = 6;
