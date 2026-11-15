@@ -22,3 +22,5 @@ pub const ERROR: u8 = 0xFF;
 pub const INITIALIZED_LEN: usize = 1 + crate::ADDRESS_LEN;
 /// Length of the `admin_set` and `reporter_set` events.
 pub const ROLE_SET_LEN: usize = 1 + crate::ADDRESS_LEN + 1;
+/// Length of the `owner_transferred` event.
+pub const OWNER_TRANSFERRED_LEN: usize = 1 + 2 * crate::ADDRESS_LEN;

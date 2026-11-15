@@ -35,6 +35,9 @@ fn process_instruction(
         Some(&instruction::SET_REPORTER) => {
             processor::set_role::process(program_id, accounts, data, Role::Reporter)
         }
+        Some(&instruction::TRANSFER_OWNER) => {
+            processor::transfer_owner::process(program_id, accounts, data)
+        }
         _ => Err(custom(PushOracleError::InvalidInstruction)),
     }
 }

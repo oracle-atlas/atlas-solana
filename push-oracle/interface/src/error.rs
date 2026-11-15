@@ -46,6 +46,8 @@ pub enum PushOracleError {
     RoleCapacityFull = 17,
     /// The address does not hold this role.
     RoleNotFound = 18,
+    /// The new Owner is already the Owner.
+    NewOwnerIsCurrentOwner = 19,
 }
 
 impl PushOracleError {

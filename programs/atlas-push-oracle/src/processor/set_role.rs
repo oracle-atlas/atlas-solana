@@ -8,14 +8,13 @@
 
 use {
     crate::{
+        accounts::load_config_mut,
         error::{custom, PushOracleError},
         event,
     },
     atlas_push_oracle_interface::{
-        discriminator,
         event::{ADMIN_SET, REPORTER_SET, ROLE_SET_LEN},
         instruction::{SET_ADMIN, SET_REPORTER, SET_ROLE_LEN},
-        state::{Config, Pod},
         ZERO_ADDRESS,
     },
     pinocchio::{AccountView, Address, ProgramResult},
@@ -64,17 +63,8 @@ pub fn process(
         return Err(custom(PushOracleError::AccountNotWritable));
     }
 
-    // Only `initialize` writes the Config discriminator, and only at the
-    // canonical PDA, so the address is not checked.
-    if !config.owned_by(program_id) || config.data_len() != Config::LEN {
-        return Err(custom(PushOracleError::InvalidConfigAccount));
-    }
-    // SAFETY: no other reference to this account's data exists, and its length
-    // was checked above.
-    let config = unsafe { Config::from_bytes_mut_unchecked(config.borrow_unchecked_mut()) };
-    if config.discriminator != discriminator::CONFIG {
-        return Err(custom(PushOracleError::InvalidConfigAccount));
-    }
+    // SAFETY: Config is the only account whose data this instruction borrows.
+    let config = unsafe { load_config_mut(config, program_id) }?;
     if config.owner != *owner.address().as_array() {
         return Err(custom(PushOracleError::NotOwner));
     }
