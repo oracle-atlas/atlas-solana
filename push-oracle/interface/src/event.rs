@@ -14,7 +14,7 @@ pub const OWNER_TRANSFERRED: u8 = 4;
 pub const FEED_CREATED: u8 = 5;
 /// Feed closed: `feed_id(4) | recipient(32) | refunded_lamports(8)`.
 pub const FEED_CLOSED: u8 = 6;
-/// Error log, written before an instruction fails. Not an event:
+/// Error log tag, not an event. Written before an instruction fails:
 /// `0xFF | error_code(4 LE) | error-specific params`.
 pub const ERROR: u8 = 0xFF;
 
@@ -24,3 +24,5 @@ pub const INITIALIZED_LEN: usize = 1 + crate::ADDRESS_LEN;
 pub const ROLE_SET_LEN: usize = 1 + crate::ADDRESS_LEN + 1;
 /// Length of the `owner_transferred` event.
 pub const OWNER_TRANSFERRED_LEN: usize = 1 + 2 * crate::ADDRESS_LEN;
+/// Length of the `feed_closed` event.
+pub const FEED_CLOSED_LEN: usize = 1 + crate::FEED_ID_LEN + crate::ADDRESS_LEN + 8;

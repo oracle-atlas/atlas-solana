@@ -23,12 +23,8 @@ const REPORTER: Address = Address::new_from_array([0x33; 32]);
 const FEED_A: [u8; FEED_ID_LEN] = [0, 0, 0, 1];
 const FEED_B: [u8; FEED_ID_LEN] = [0, 0, 0, 2];
 const FEED_C: [u8; FEED_ID_LEN] = [0, 0, 0, 3];
-const DECIMALS: u8 = 18;
-const DESCRIPTION: &[u8] = b"BTC/USD";
 /// Aggregated timestamp stored in the Feeds before the call.
 const STORED_TS: u64 = CLOCK_TS - 60;
-/// Price stored in the Feeds before the call.
-const STORED_PRICE: i128 = 1;
 /// Aggregated timestamp of a valid update.
 const NEW_TS: u64 = CLOCK_TS;
 const NEW_PRICE: i128 = 65_000 * 10i128.pow(18);
@@ -71,36 +67,9 @@ impl Update {
     }
 }
 
-/// `value` as u48 little-endian bytes.
-fn u48_bytes(value: u64) -> [u8; TIMESTAMP_LEN] {
-    let [b0, b1, b2, b3, b4, b5, _, _] = value.to_le_bytes();
-    [b0, b1, b2, b3, b4, b5]
-}
-
 /// The `n`-th feed ID (`n` big-endian), for batches of many feeds.
 fn feed_id_of(n: usize) -> [u8; FEED_ID_LEN] {
     (n as u32).to_be_bytes()
-}
-
-/// Active Feed of `feed_id` holding `STORED_PRICE` aggregated at `aggregated_ts`.
-fn feed_account(feed_id: [u8; FEED_ID_LEN], aggregated_ts: u64) -> Account {
-    let mut data = vec![0; Feed::LEN];
-    let feed = Feed::from_bytes_mut(&mut data).expect("Failed to view Feed data, wrong length");
-    feed.discriminator = discriminator::FEED;
-    feed.feed_id = feed_id;
-    feed.aggregated_ts = u48_bytes(aggregated_ts);
-    feed.price = STORED_PRICE.to_le_bytes();
-    feed.decimals = DECIMALS;
-    feed.onchain_ts = u48_bytes(aggregated_ts);
-    feed.onchain_slot = 1u64.to_le_bytes();
-    feed.description[..DESCRIPTION.len()].copy_from_slice(DESCRIPTION);
-    Account {
-        lamports: 1_000_000_000,
-        data,
-        owner: PROGRAM_ID,
-        executable: false,
-        rent_epoch: 0,
-    }
 }
 
 impl Case {
@@ -172,9 +141,9 @@ fn assert_feed_updated(result: &InstructionResult, update: Update) {
     assert_eq!(state.price(), update.price);
     assert_eq!(state.onchain_ts(), CLOCK_TS);
     assert_eq!(state.onchain_slot(), CLOCK_SLOT);
-    assert_eq!(state.decimals, DECIMALS);
+    assert_eq!(state.decimals, FEED_DECIMALS);
     let mut description = [0u8; DESCRIPTION_LEN];
-    description[..DESCRIPTION.len()].copy_from_slice(DESCRIPTION);
+    description[..FEED_DESCRIPTION.len()].copy_from_slice(FEED_DESCRIPTION);
     assert_eq!(state.description, description);
     assert_eq!(state.reserved, [0; 32]);
 }

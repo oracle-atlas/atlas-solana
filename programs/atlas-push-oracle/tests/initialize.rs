@@ -79,7 +79,7 @@ fn program_data_account(upgrade_authority: Option<Address>) -> Account {
         vec![0; UpgradeableLoaderState::size_of_programdata_metadata() + PROGRAM_BYTES_LEN];
     write_program_data_state(&mut data, upgrade_authority);
     Account {
-        lamports: 1_000_000_000,
+        lamports: RENT_EXEMPT_LAMPORTS,
         data,
         owner: solana_sdk_ids::bpf_loader_upgradeable::id(),
         executable: false,

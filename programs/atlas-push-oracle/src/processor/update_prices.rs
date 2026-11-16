@@ -76,9 +76,8 @@ pub fn process(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) 
         return Err(custom(PushOracleError::InvalidClockSysvar));
     }
 
-    // SAFETY: no account data is borrowed mutably at this point. The Config
-    // reference is last used in the Reporter check below, before any Feed
-    // data is borrowed.
+    // SAFETY: `config` is last used in the Reporter check below, before any
+    // account data is borrowed mutably.
     let config = unsafe { load_config(config, program_id) }?;
     // SAFETY: the count never exceeds the slot capacity. `initialize` leaves
     // it at 0, and only `set_reporter` changes it, checking the capacity first.
@@ -138,9 +137,8 @@ pub fn process(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) 
             }
         }
 
-        // SAFETY: the Config reference is no longer used, and this reference
-        // ends with the iteration, so a repeated Feed is never borrowed twice
-        // at once. The length was checked above.
+        // SAFETY: this reference ends with the iteration, so a repeated Feed is
+        // never borrowed twice at once. The length was checked above.
         let state = unsafe { Feed::from_bytes_mut_unchecked(feed.borrow_unchecked_mut()) };
         if state.feed_id != update.feed_id {
             return Err(account_error(

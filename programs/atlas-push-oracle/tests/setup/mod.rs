@@ -8,7 +8,7 @@ use {
         error::PushOracleError,
         event, seeds,
         state::{Config, Feed, Pod},
-        FEED_ID_LEN, MAX_ADMINS, MAX_REPORTERS,
+        FEED_ID_LEN, MAX_ADMINS, MAX_REPORTERS, TIMESTAMP_LEN,
     },
     base64::{engine::general_purpose::STANDARD, Engine},
     mollusk_svm::{
@@ -28,6 +28,15 @@ pub const PROGRAM_ID: Address = Address::new_from_array([0xA7; 32]);
 pub const CLOCK_TS: u64 = 1_800_000_000;
 /// Clock slot in tests.
 pub const CLOCK_SLOT: u64 = 400_000_000;
+/// Decimals of the Feed built by `feed_account`.
+pub const FEED_DECIMALS: u8 = 18;
+/// Description of the Feed built by `feed_account`.
+pub const FEED_DESCRIPTION: &[u8] = b"BTC/USD";
+/// Price held by the Feed built by `feed_account`.
+pub const FEED_PRICE: i128 = 1;
+/// Balance of every account built in tests: 1 SOL, far above the rent-exempt
+/// minimum of any of them, so rent never fails a test.
+pub const RENT_EXEMPT_LAMPORTS: u64 = 1_000_000_000;
 
 /// One instruction call: data, account metas and account states.
 /// Each test file builds its valid call in `impl Case`.
@@ -157,7 +166,7 @@ pub fn config_account(owner: Address, admins: &[Address], reporters: &[Address])
         *slot = reporter.to_bytes();
     }
     Account {
-        lamports: 1_000_000_000,
+        lamports: RENT_EXEMPT_LAMPORTS,
         data,
         owner: PROGRAM_ID,
         executable: false,
@@ -180,10 +189,37 @@ pub fn feed_state(account: &Account) -> &Feed {
     Feed::from_bytes(&account.data).expect("Failed to view Feed data, wrong length")
 }
 
+/// `value` as u48 little-endian bytes.
+pub fn u48_bytes(value: u64) -> [u8; TIMESTAMP_LEN] {
+    let [b0, b1, b2, b3, b4, b5, _, _] = value.to_le_bytes();
+    [b0, b1, b2, b3, b4, b5]
+}
+
+/// Active Feed of `feed_id` holding `FEED_PRICE` aggregated at `aggregated_ts`.
+pub fn feed_account(feed_id: [u8; FEED_ID_LEN], aggregated_ts: u64) -> Account {
+    let mut data = vec![0; Feed::LEN];
+    let feed = Feed::from_bytes_mut(&mut data).expect("Failed to view Feed data, wrong length");
+    feed.discriminator = discriminator::FEED;
+    feed.feed_id = feed_id;
+    feed.aggregated_ts = u48_bytes(aggregated_ts);
+    feed.price = FEED_PRICE.to_le_bytes();
+    feed.decimals = FEED_DECIMALS;
+    feed.onchain_ts = u48_bytes(aggregated_ts);
+    feed.onchain_slot = 1u64.to_le_bytes();
+    feed.description[..FEED_DESCRIPTION.len()].copy_from_slice(FEED_DESCRIPTION);
+    Account {
+        lamports: RENT_EXEMPT_LAMPORTS,
+        data,
+        owner: PROGRAM_ID,
+        executable: false,
+        rent_epoch: 0,
+    }
+}
+
 /// Closed Feed account: the discriminator byte only.
 pub fn closed_feed_account() -> Account {
     Account {
-        lamports: 1_000_000_000,
+        lamports: RENT_EXEMPT_LAMPORTS,
         data: vec![discriminator::CLOSED_FEED],
         owner: PROGRAM_ID,
         executable: false,

@@ -43,6 +43,9 @@ fn process_instruction(
         Some(&instruction::CREATE_FEED) => {
             processor::create_feed::process(program_id, accounts, data)
         }
+        Some(&instruction::CLOSE_FEED) => {
+            processor::close_feed::process(program_id, accounts, data)
+        }
         _ => Err(custom(PushOracleError::InvalidInstruction)),
     }
 }

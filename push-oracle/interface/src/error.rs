@@ -59,7 +59,7 @@ pub enum PushOracleError {
     InvalidFeedAddress = 22,
     /// The Feed account already exists.
     FeedAlreadyExists = 23,
-    /// The feed is closed and cannot be created again or updated.
+    /// The feed is closed and cannot be created, updated or closed again.
     /// Params in `update_prices`: `feed_id(4) | address(32)`.
     FeedClosed = 24,
     /// The signer is not a Reporter.
@@ -84,6 +84,13 @@ pub enum PushOracleError {
     /// neither a Feed's nor a closed feed's.
     /// Params: `feed_id(4) | address(32)`.
     InvalidFeedDataLength = 32,
+    /// The refund recipient is the Feed being closed.
+    RecipientIsFeed = 33,
+    /// The account passed as the Rent sysvar has the wrong address.
+    InvalidRentSysvar = 34,
+    /// The account passed as a Feed has a Feed's or closed record's length but
+    /// the wrong discriminator, like a zeroed account created for this program.
+    InvalidFeedDiscriminator = 35,
 }
 
 impl PushOracleError {
