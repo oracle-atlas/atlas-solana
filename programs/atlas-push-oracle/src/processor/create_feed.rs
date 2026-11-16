@@ -14,7 +14,7 @@ use {
     crate::{
         accounts::load_config,
         error::{custom, PushOracleError},
-        event,
+        log,
     },
     atlas_push_oracle_interface::{
         discriminator,
@@ -101,6 +101,6 @@ pub fn process(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) 
     feed_state.decimals = decimals;
     feed_state.description[..desc_len].copy_from_slice(description);
 
-    event::emit(data);
+    log::data(data);
     Ok(())
 }

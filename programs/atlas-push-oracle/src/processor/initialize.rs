@@ -10,7 +10,7 @@
 use {
     crate::{
         error::{custom, PushOracleError},
-        event,
+        log,
     },
     atlas_push_oracle_interface::{
         discriminator,
@@ -130,5 +130,5 @@ fn emit_initialized(owner: &Address) {
     let mut data = [0u8; INITIALIZED_LEN];
     data[0] = INITIALIZED;
     data[1..].copy_from_slice(owner.as_ref());
-    event::emit(&data);
+    log::data(&data);
 }

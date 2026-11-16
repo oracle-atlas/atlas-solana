@@ -1,8 +1,10 @@
 //! Program error codes, for the Atlas team's diagnostics (unused by SDKs).
 //!
 //! Codes are sequential from 0. Never change or reuse a code, only append.
-//! Errors documented with params emit an error event before failing:
-//! `0xFF | code(4 LE) | params` ([`crate::event::ERROR`]).
+//! Errors documented with params write an error log before failing:
+//! `0xFF | code(4 LE) | params` ([`crate::event::ERROR`]). In `update_prices`,
+//! `feed_id(4)` is the feed ID in the failing entry and `address(32)` the
+//! address of the account passed for it.
 
 /// Atlas Push Oracle program errors (returned as `ProgramError::Custom(code)`).
 #[repr(u32)]
@@ -17,6 +19,7 @@ pub enum PushOracleError {
     /// A required signer did not sign.
     MissingSignature = 3,
     /// An account that must be writable is not.
+    /// Params in `update_prices`, for a Feed: `feed_id(4) | address(32)`.
     AccountNotWritable = 4,
     /// The account passed as the System Program has the wrong address.
     InvalidSystemProgram = 5,
@@ -56,8 +59,31 @@ pub enum PushOracleError {
     InvalidFeedAddress = 22,
     /// The Feed account already exists.
     FeedAlreadyExists = 23,
-    /// The feed was closed and cannot be created again.
+    /// The feed is closed and cannot be created again or updated.
+    /// Params in `update_prices`: `feed_id(4) | address(32)`.
     FeedClosed = 24,
+    /// The signer is not a Reporter.
+    NotReporter = 25,
+    /// The account passed as a Feed is not owned by this program.
+    /// Params: `feed_id(4) | address(32)`.
+    InvalidFeedOwner = 26,
+    /// The entry's feed ID differs from the one stored in the Feed account.
+    /// Params: `feed_id(4) | address(32)`.
+    FeedIdMismatch = 27,
+    /// The entry's aggregated timestamp is not after the stored one.
+    /// Params: `feed_id(4) | aggregated_ts(6) | stored_ts(6)`.
+    StaleTimestamp = 28,
+    /// The entry's aggregated timestamp is at least 60 seconds after the Clock time.
+    /// Params: `feed_id(4) | aggregated_ts(6) | clock_ts(6)`.
+    TimestampTooFarInFuture = 29,
+    /// The account passed as the Clock sysvar has the wrong address.
+    InvalidClockSysvar = 30,
+    /// The update count is 0 or does not match the instruction data length.
+    InvalidUpdateCount = 31,
+    /// The account passed as a Feed is owned by this program, but its length is
+    /// neither a Feed's nor a closed feed's.
+    /// Params: `feed_id(4) | address(32)`.
+    InvalidFeedDataLength = 32,
 }
 
 impl PushOracleError {

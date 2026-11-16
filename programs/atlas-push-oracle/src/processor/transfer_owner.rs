@@ -11,7 +11,7 @@ use {
     crate::{
         accounts::load_config_mut,
         error::{custom, PushOracleError},
-        event,
+        log,
     },
     atlas_push_oracle_interface::{
         event::{OWNER_TRANSFERRED, OWNER_TRANSFERRED_LEN},
@@ -61,5 +61,5 @@ fn emit_owner_transferred(old_owner: &[u8; ADDRESS_LEN], new_owner: &[u8; ADDRES
     data[0] = OWNER_TRANSFERRED;
     data[1..1 + ADDRESS_LEN].copy_from_slice(old_owner);
     data[1 + ADDRESS_LEN..].copy_from_slice(new_owner);
-    event::emit(&data);
+    log::data(&data);
 }

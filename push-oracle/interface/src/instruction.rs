@@ -1,4 +1,7 @@
-//! Instruction tags (first byte of instruction data) and data lengths.
+//! Instruction tags (first byte of instruction data), data lengths and the
+//! batch entry layout.
+
+use crate::{state::Pod, FEED_ID_LEN, TIMESTAMP_LEN};
 
 /// Batch price update.
 pub const UPDATE_PRICES: u8 = 0;
@@ -32,3 +35,26 @@ pub const TRANSFER_OWNER_LEN: usize = 33;
 pub const CREATE_FEED_MIN_LEN: usize = 7;
 /// Data length of `close_feed`: `tag | feed_id(4)`.
 pub const CLOSE_FEED_LEN: usize = 5;
+
+/// One entry of a batch update, viewed in place over the instruction data.
+#[repr(C)]
+pub struct PriceUpdate {
+    /// Feed ID, raw 4 bytes.
+    pub feed_id: [u8; FEED_ID_LEN],
+    /// Aggregation timestamp, u48 LE seconds.
+    pub aggregated_ts: [u8; TIMESTAMP_LEN],
+    /// Price, i128 LE.
+    pub price: [u8; 16],
+}
+
+// SAFETY: `#[repr(C)]` with only byte-array fields.
+unsafe impl Pod for PriceUpdate {
+    const LEN: usize = UPDATE_ENTRY_LEN;
+}
+
+const _: () = {
+    use core::mem::{align_of, size_of};
+
+    assert!(size_of::<PriceUpdate>() == PriceUpdate::LEN);
+    assert!(align_of::<PriceUpdate>() == 1);
+};

@@ -1,6 +1,6 @@
-//! Event tags (first byte of `sol_log_data` payloads).
+//! Event tags and the error log tag (first byte of `sol_log_data` payloads).
 
-/// Batch price update: followed by the raw update entries.
+/// Batch price update: `count(1) | [feed_id(4) | aggregated_ts(6) | price(16)] × count`.
 pub const PRICES_UPDATED: u8 = 0;
 /// Initialized: `owner(32)`.
 pub const INITIALIZED: u8 = 1;
@@ -14,7 +14,7 @@ pub const OWNER_TRANSFERRED: u8 = 4;
 pub const FEED_CREATED: u8 = 5;
 /// Feed closed: `feed_id(4) | recipient(32) | refunded_lamports(8)`.
 pub const FEED_CLOSED: u8 = 6;
-/// Error event, emitted before an instruction fails:
+/// Error log, written before an instruction fails. Not an event:
 /// `0xFF | error_code(4 LE) | error-specific params`.
 pub const ERROR: u8 = 0xFF;
 

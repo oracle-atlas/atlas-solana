@@ -7,5 +7,5 @@
 mod accounts;
 mod entrypoint;
 mod error;
-mod event;
+mod log;
 mod processor;

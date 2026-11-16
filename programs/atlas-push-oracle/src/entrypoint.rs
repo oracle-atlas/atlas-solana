@@ -24,8 +24,10 @@ fn process_instruction(
     accounts: &mut [AccountView],
     data: &[u8],
 ) -> ProgramResult {
-    // TODO: add the batch price update (the hot path) as the first arm.
     match data.first() {
+        Some(&instruction::UPDATE_PRICES) => {
+            processor::update_prices::process(program_id, accounts, data)
+        }
         Some(&instruction::INITIALIZE) => {
             processor::initialize::process(program_id, accounts, data)
         }

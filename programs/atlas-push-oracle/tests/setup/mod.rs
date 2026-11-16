@@ -6,7 +6,7 @@ use {
     atlas_push_oracle_interface::{
         discriminator,
         error::PushOracleError,
-        seeds,
+        event, seeds,
         state::{Config, Feed, Pod},
         FEED_ID_LEN, MAX_ADMINS, MAX_REPORTERS,
     },
@@ -24,6 +24,10 @@ use {
 
 /// Arbitrary program ID used in tests.
 pub const PROGRAM_ID: Address = Address::new_from_array([0xA7; 32]);
+/// Clock time in tests, in seconds.
+pub const CLOCK_TS: u64 = 1_800_000_000;
+/// Clock slot in tests.
+pub const CLOCK_SLOT: u64 = 400_000_000;
 
 /// One instruction call: data, account metas and account states.
 /// Each test file builds its valid call in `impl Case`.
@@ -49,7 +53,8 @@ impl Case {
         mollusk.process_instruction(&self.instruction(), &self.accounts)
     }
 
-    /// Asserts the call fails with `error` and emits no event.
+    /// Asserts the call fails with `error` and logs no `Program data:` entry,
+    /// neither an event nor an error log.
     pub fn expect_err(&self, error: PushOracleError) {
         let mollusk = mollusk();
         mollusk.process_and_validate_instruction(
@@ -59,13 +64,31 @@ impl Case {
         );
         assert!(take_events(&mollusk).is_empty());
     }
+
+    /// Asserts the call fails with `error` and writes only the error log
+    /// `ERROR | code(4 LE) | params`.
+    pub fn expect_err_with_log(&self, error: PushOracleError, params: &[u8]) {
+        let mollusk = mollusk();
+        mollusk.process_and_validate_instruction(
+            &self.instruction(),
+            &self.accounts,
+            &[Check::err(ProgramError::Custom(error.code()))],
+        );
+        let mut expected_error_log = vec![event::ERROR];
+        expected_error_log.extend_from_slice(&error.code().to_le_bytes());
+        expected_error_log.extend_from_slice(params);
+        assert_eq!(take_events(&mollusk), vec![expected_error_log]);
+    }
 }
 
-/// Creates a Mollusk instance with the program loaded and logs captured.
+/// Creates a Mollusk instance with the program loaded, logs captured and the
+/// Clock at `CLOCK_TS` and `CLOCK_SLOT`.
 /// The `.so` is found via `SBF_OUT_DIR`, set in `.cargo/config.toml`.
 pub fn mollusk() -> Mollusk {
     let mut mollusk = Mollusk::new(&PROGRAM_ID, "atlas_push_oracle");
     mollusk.logger = Some(LogCollector::new_ref());
+    mollusk.sysvars.clock.unix_timestamp = CLOCK_TS as i64;
+    mollusk.sysvars.clock.slot = CLOCK_SLOT;
     mollusk
 }
 

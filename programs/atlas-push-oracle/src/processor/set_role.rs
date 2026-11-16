@@ -10,7 +10,7 @@ use {
     crate::{
         accounts::load_config_mut,
         error::{custom, PushOracleError},
-        event,
+        log,
     },
     atlas_push_oracle_interface::{
         event::{ADMIN_SET, REPORTER_SET, ROLE_SET_LEN},
@@ -107,6 +107,6 @@ pub fn process(
 
     // `ADMIN_SET` or `REPORTER_SET` event, identical to the validated
     // instruction data.
-    event::emit(data);
+    log::data(data);
     Ok(())
 }
