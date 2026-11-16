@@ -19,9 +19,10 @@ use {
         log,
     },
     atlas_push_oracle_interface::{
+        discriminator,
         event::{ERROR, PRICES_UPDATED},
         instruction::{PriceUpdate, UPDATE_ENTRY_LEN, UPDATE_HEADER_LEN, UPDATE_PRICES},
-        state::{Config, Feed, Pod, CLOSED_FEED_LEN},
+        state::{Feed, Pod, CLOSED_FEED_LEN},
         ADDRESS_LEN, FEED_ID_LEN, MAX_FUTURE_SECS, TIMESTAMP_LEN,
     },
     pinocchio::{
@@ -45,9 +46,6 @@ const _: () = assert!(ENTRY_TS_OFFSET >= 2 && FEED_TS_OFFSET >= 2);
 
 // The event is the instruction data itself: same tag, same layout.
 const _: () = assert!(PRICES_UPDATED == UPDATE_PRICES);
-// Among accounts of this program only a Feed is `Feed::LEN` bytes long, so the
-// owner and length identify a Feed without reading its discriminator.
-const _: () = assert!(Config::LEN != Feed::LEN && CLOSED_FEED_LEN != Feed::LEN);
 
 pub fn process(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) -> ProgramResult {
     let Some((&[_, count], entries)) = data.split_first_chunk::<UPDATE_HEADER_LEN>() else {
@@ -122,11 +120,21 @@ pub fn process(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) 
         match feed.data_len() {
             Feed::LEN => {}
             CLOSED_FEED_LEN => {
+                // SAFETY: no reference to the Feed data exists, and it is 1 byte long.
+                let error = if unsafe { *feed.borrow_unchecked().get_unchecked(0) }
+                    == discriminator::CLOSED_FEED
+                {
+                    PushOracleError::FeedClosed
+                } else {
+                    // A 1-byte account created for this program outside it,
+                    // not a closed record.
+                    PushOracleError::InvalidFeedDiscriminator
+                };
                 return Err(account_error(
-                    PushOracleError::FeedClosed,
+                    error,
                     &update.feed_id,
                     feed.address().as_array(),
-                ))
+                ));
             }
             _ => {
                 return Err(account_error(
@@ -140,6 +148,15 @@ pub fn process(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) 
         // SAFETY: this reference ends with the iteration, so a repeated Feed is
         // never borrowed twice at once. The length was checked above.
         let state = unsafe { Feed::from_bytes_mut_unchecked(feed.borrow_unchecked_mut()) };
+        // A zeroed account of any length can be created for this program outside
+        // it, so the owner and length alone do not prove it is a Feed.
+        if state.discriminator != discriminator::FEED {
+            return Err(account_error(
+                PushOracleError::InvalidFeedDiscriminator,
+                &update.feed_id,
+                feed.address().as_array(),
+            ));
+        }
         if state.feed_id != update.feed_id {
             return Err(account_error(
                 PushOracleError::FeedIdMismatch,

@@ -90,6 +90,7 @@ pub enum PushOracleError {
     InvalidRentSysvar = 34,
     /// The account passed as a Feed has a Feed's or closed record's length but
     /// the wrong discriminator, like a zeroed account created for this program.
+    /// Params in `update_prices`: `feed_id(4) | address(32)`.
     InvalidFeedDiscriminator = 35,
 }
 

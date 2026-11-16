@@ -75,8 +75,8 @@ pub fn process(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) 
             {
                 PushOracleError::FeedClosed
             } else {
-                // A 1-byte account someone else created for this program, not
-                // a closed record.
+                // A 1-byte account created for this program outside it, not a
+                // closed record.
                 PushOracleError::InvalidFeedDiscriminator
             };
             return Err(custom(error));
@@ -96,8 +96,8 @@ pub fn process(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) 
     // SAFETY: nothing else references the Feed data, and its length was
     // checked above.
     let state = unsafe { Feed::from_bytes_mut_unchecked(feed.borrow_unchecked_mut()) };
-    // Anyone can create a zeroed account of any length owned by this program,
-    // so the owner and length alone do not prove it is a Feed.
+    // A zeroed account of any length can be created for this program outside
+    // it, so the owner and length alone do not prove it is a Feed.
     if state.discriminator != discriminator::FEED {
         return Err(custom(PushOracleError::InvalidFeedDiscriminator));
     }

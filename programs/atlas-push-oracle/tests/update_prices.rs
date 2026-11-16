@@ -477,6 +477,64 @@ fn rejects_closed_feed() {
 }
 
 #[test]
+fn rejects_0_byte_account_someone_else_created_for_program() {
+    // No data to read: the length check must reject it first.
+    let forged = Address::new_unique();
+    let mut account = closed_feed_account();
+    account.data = Vec::new();
+    let mut case = Case::valid_update();
+    case.replace(FIRST_FEED_INDEX, forged, account);
+    case.expect_err_with_log(
+        PushOracleError::InvalidFeedDataLength,
+        &feed_id_and_address_params(FEED_A, forged),
+    );
+}
+
+#[test]
+fn rejects_90_byte_zeroed_account_someone_else_created_for_program() {
+    // A zeroed account owned by this program, at a non-PDA address. Its feed
+    // ID is 0, so it would pass the feed ID check for an entry of feed 0.
+    let feed_id = [0; FEED_ID_LEN];
+    let forged = Address::new_unique();
+    let mut account = feed_account(feed_id, STORED_TS);
+    account.data = vec![0; account.data.len()];
+    let mut case = Case::update_prices_call(&[Update::new(feed_id, NEW_TS, NEW_PRICE)]);
+    case.replace(FIRST_FEED_INDEX, forged, account);
+    case.expect_err_with_log(
+        PushOracleError::InvalidFeedDiscriminator,
+        &feed_id_and_address_params(feed_id, forged),
+    );
+}
+
+#[test]
+fn rejects_zeroed_account_before_checking_feed_id() {
+    // The zeroed account fails both the discriminator and the feed ID check.
+    let forged = Address::new_unique();
+    let mut account = feed_account(FEED_A, STORED_TS);
+    account.data = vec![0; account.data.len()];
+    let mut case = Case::valid_update();
+    case.replace(FIRST_FEED_INDEX, forged, account);
+    case.expect_err_with_log(
+        PushOracleError::InvalidFeedDiscriminator,
+        &feed_id_and_address_params(FEED_A, forged),
+    );
+}
+
+#[test]
+fn rejects_1_byte_zeroed_account_someone_else_created_for_program() {
+    // Same owner and length as a closed record, but not its discriminator.
+    let forged = Address::new_unique();
+    let mut account = closed_feed_account();
+    account.data = vec![0];
+    let mut case = Case::valid_update();
+    case.replace(FIRST_FEED_INDEX, forged, account);
+    case.expect_err_with_log(
+        PushOracleError::InvalidFeedDiscriminator,
+        &feed_id_and_address_params(FEED_A, forged),
+    );
+}
+
+#[test]
 fn rejects_closed_feed_of_another_feed_id_with_its_address() {
     // The closed record of FEED_B is passed for an entry of FEED_A.
     let mut case = Case::valid_update();
