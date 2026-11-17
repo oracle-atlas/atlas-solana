@@ -605,6 +605,9 @@ dependencies = [
 [[package]]
 name = "atlas-push-oracle-interface"
 version = "0.0.1"
+dependencies = [
+ "serde_json",
+]
 
 [[package]]
 name = "atlas-push-oracle-sdk"

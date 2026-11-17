@@ -1,0 +1,1305 @@
+{
+  "kind": "rootNode",
+  "standard": "codama",
+  "version": "1.9.2",
+  "program": {
+    "kind": "programNode",
+    "name": "atlasPushOracle",
+    "publicKey": "J8u7gVafu4yji2d4WJHSzsgAg2yP1FKMiaY8mLXzHqYC",
+    "version": "1.0.0",
+    "docs": [
+      "Atlas Push Oracle: batch-updated price feeds stored in per-feed PDAs."
+    ],
+    "accounts": [
+      {
+        "kind": "accountNode",
+        "name": "config",
+        "size": 803,
+        "docs": [
+          "Roles of the program."
+        ],
+        "data": {
+          "kind": "structTypeNode",
+          "fields": [
+            {
+              "kind": "structFieldTypeNode",
+              "name": "discriminator",
+              "defaultValueStrategy": "omitted",
+              "type": {
+                "kind": "numberTypeNode",
+                "format": "u8",
+                "endian": "le"
+              },
+              "defaultValue": {
+                "kind": "numberValueNode",
+                "number": 2
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "reporterCount",
+              "docs": [
+                "Number of valid entries at the start of reporters."
+              ],
+              "type": {
+                "kind": "numberTypeNode",
+                "format": "u8",
+                "endian": "le"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "reporters",
+              "docs": [
+                "Reporter addresses."
+              ],
+              "type": {
+                "kind": "arrayTypeNode",
+                "item": {
+                  "kind": "publicKeyTypeNode"
+                },
+                "count": {
+                  "kind": "fixedCountNode",
+                  "value": 20
+                }
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "owner",
+              "docs": [
+                "Business owner."
+              ],
+              "type": {
+                "kind": "publicKeyTypeNode"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "adminCount",
+              "docs": [
+                "Number of valid entries at the start of admins."
+              ],
+              "type": {
+                "kind": "numberTypeNode",
+                "format": "u8",
+                "endian": "le"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "admins",
+              "docs": [
+                "Admin addresses."
+              ],
+              "type": {
+                "kind": "arrayTypeNode",
+                "item": {
+                  "kind": "publicKeyTypeNode"
+                },
+                "count": {
+                  "kind": "fixedCountNode",
+                  "value": 4
+                }
+              }
+            }
+          ]
+        },
+        "pda": {
+          "kind": "pdaLinkNode",
+          "name": "config"
+        },
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ]
+      },
+      {
+        "kind": "accountNode",
+        "name": "feed",
+        "size": 90,
+        "docs": [
+          "Latest price of one feed."
+        ],
+        "data": {
+          "kind": "structTypeNode",
+          "fields": [
+            {
+              "kind": "structFieldTypeNode",
+              "name": "discriminator",
+              "defaultValueStrategy": "omitted",
+              "type": {
+                "kind": "numberTypeNode",
+                "format": "u8",
+                "endian": "le"
+              },
+              "defaultValue": {
+                "kind": "numberValueNode",
+                "number": 1
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "feedId",
+              "docs": [
+                "Feed ID."
+              ],
+              "type": {
+                "kind": "fixedSizeTypeNode",
+                "size": 4,
+                "type": {
+                  "kind": "bytesTypeNode"
+                }
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "aggregatedTs",
+              "docs": [
+                "Aggregation time, Unix seconds as u48 little-endian. 0 means never updated."
+              ],
+              "type": {
+                "kind": "fixedSizeTypeNode",
+                "size": 6,
+                "type": {
+                  "kind": "bytesTypeNode"
+                }
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "price",
+              "docs": [
+                "Price, scaled by 10^decimals."
+              ],
+              "type": {
+                "kind": "numberTypeNode",
+                "format": "i128",
+                "endian": "le"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "decimals",
+              "docs": [
+                "Decimals of price."
+              ],
+              "type": {
+                "kind": "numberTypeNode",
+                "format": "u8",
+                "endian": "le"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "onchainTs",
+              "docs": [
+                "Clock `unix_timestamp` at the latest update, Unix seconds as u48 little-endian."
+              ],
+              "type": {
+                "kind": "fixedSizeTypeNode",
+                "size": 6,
+                "type": {
+                  "kind": "bytesTypeNode"
+                }
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "onchainSlot",
+              "docs": [
+                "Slot of the latest update."
+              ],
+              "type": {
+                "kind": "numberTypeNode",
+                "format": "u64",
+                "endian": "le"
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "description",
+              "docs": [
+                "Description, zero padded."
+              ],
+              "type": {
+                "kind": "fixedSizeTypeNode",
+                "size": 16,
+                "type": {
+                  "kind": "stringTypeNode",
+                  "encoding": "utf8"
+                }
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "reserved",
+              "docs": [
+                "Reserved, always zero."
+              ],
+              "type": {
+                "kind": "fixedSizeTypeNode",
+                "size": 32,
+                "type": {
+                  "kind": "bytesTypeNode"
+                }
+              }
+            }
+          ]
+        },
+        "pda": {
+          "kind": "pdaLinkNode",
+          "name": "feed"
+        },
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ]
+      }
+    ],
+    "instructions": [
+      {
+        "kind": "instructionNode",
+        "name": "updatePrices",
+        "docs": [
+          "Writes a batch of prices. Signed by a Reporter. The i-th remaining account is the Feed of the i-th entry."
+        ],
+        "optionalAccountStrategy": "programId",
+        "accounts": [
+          {
+            "kind": "instructionAccountNode",
+            "name": "reporter",
+            "isWritable": false,
+            "isSigner": true,
+            "isOptional": false,
+            "docs": [
+              "Reporter."
+            ]
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "config",
+            "isWritable": false,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Config PDA."
+            ],
+            "defaultValue": {
+              "kind": "pdaValueNode",
+              "pda": {
+                "kind": "pdaLinkNode",
+                "name": "config"
+              }
+            }
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "clockSysvar",
+            "isWritable": false,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Clock sysvar."
+            ],
+            "defaultValue": {
+              "kind": "publicKeyValueNode",
+              "publicKey": "SysvarC1ock11111111111111111111111111111111"
+            }
+          }
+        ],
+        "arguments": [
+          {
+            "kind": "instructionArgumentNode",
+            "name": "discriminator",
+            "defaultValueStrategy": "omitted",
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u8",
+              "endian": "le"
+            },
+            "defaultValue": {
+              "kind": "numberValueNode",
+              "number": 0
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "updates",
+            "docs": [
+              "Entries, at least one."
+            ],
+            "type": {
+              "kind": "arrayTypeNode",
+              "item": {
+                "kind": "definedTypeLinkNode",
+                "name": "priceUpdate"
+              },
+              "count": {
+                "kind": "prefixedCountNode",
+                "prefix": {
+                  "kind": "numberTypeNode",
+                  "format": "u8",
+                  "endian": "le"
+                }
+              }
+            }
+          }
+        ],
+        "remainingAccounts": [
+          {
+            "kind": "instructionRemainingAccountsNode",
+            "isWritable": true,
+            "docs": [
+              "Feed PDAs, one per entry in order."
+            ],
+            "value": {
+              "kind": "argumentValueNode",
+              "name": "feeds"
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ]
+      },
+      {
+        "kind": "instructionNode",
+        "name": "initialize",
+        "docs": [
+          "Creates the Config with the upgrade authority as the Owner."
+        ],
+        "optionalAccountStrategy": "programId",
+        "accounts": [
+          {
+            "kind": "instructionAccountNode",
+            "name": "authority",
+            "isWritable": true,
+            "isSigner": true,
+            "isOptional": false,
+            "docs": [
+              "Upgrade authority, pays the Config rent."
+            ]
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "config",
+            "isWritable": true,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Config PDA."
+            ],
+            "defaultValue": {
+              "kind": "pdaValueNode",
+              "pda": {
+                "kind": "pdaLinkNode",
+                "name": "config"
+              }
+            }
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "program",
+            "isWritable": false,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "This program."
+            ],
+            "defaultValue": {
+              "kind": "programIdValueNode"
+            }
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "programData",
+            "isWritable": false,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "ProgramData account of this program."
+            ]
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "systemProgram",
+            "isWritable": false,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "System Program."
+            ],
+            "defaultValue": {
+              "kind": "publicKeyValueNode",
+              "publicKey": "11111111111111111111111111111111",
+              "identifier": "systemProgram"
+            }
+          }
+        ],
+        "arguments": [
+          {
+            "kind": "instructionArgumentNode",
+            "name": "discriminator",
+            "defaultValueStrategy": "omitted",
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u8",
+              "endian": "le"
+            },
+            "defaultValue": {
+              "kind": "numberValueNode",
+              "number": 1
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ]
+      },
+      {
+        "kind": "instructionNode",
+        "name": "setAdmin",
+        "docs": [
+          "Adds a Admin if `enabled` is true, removes it otherwise. Signed by the Owner."
+        ],
+        "optionalAccountStrategy": "programId",
+        "accounts": [
+          {
+            "kind": "instructionAccountNode",
+            "name": "owner",
+            "isWritable": false,
+            "isSigner": true,
+            "isOptional": false,
+            "docs": [
+              "Owner."
+            ]
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "config",
+            "isWritable": true,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Config PDA."
+            ],
+            "defaultValue": {
+              "kind": "pdaValueNode",
+              "pda": {
+                "kind": "pdaLinkNode",
+                "name": "config"
+              }
+            }
+          }
+        ],
+        "arguments": [
+          {
+            "kind": "instructionArgumentNode",
+            "name": "discriminator",
+            "defaultValueStrategy": "omitted",
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u8",
+              "endian": "le"
+            },
+            "defaultValue": {
+              "kind": "numberValueNode",
+              "number": 2
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "target",
+            "docs": [
+              "Address to add or remove as a Admin."
+            ],
+            "type": {
+              "kind": "publicKeyTypeNode"
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "enabled",
+            "docs": [
+              "true to add, false to remove."
+            ],
+            "type": {
+              "kind": "booleanTypeNode",
+              "size": {
+                "kind": "numberTypeNode",
+                "format": "u8",
+                "endian": "le"
+              }
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ]
+      },
+      {
+        "kind": "instructionNode",
+        "name": "setReporter",
+        "docs": [
+          "Adds a Reporter if `enabled` is true, removes it otherwise. Signed by the Owner."
+        ],
+        "optionalAccountStrategy": "programId",
+        "accounts": [
+          {
+            "kind": "instructionAccountNode",
+            "name": "owner",
+            "isWritable": false,
+            "isSigner": true,
+            "isOptional": false,
+            "docs": [
+              "Owner."
+            ]
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "config",
+            "isWritable": true,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Config PDA."
+            ],
+            "defaultValue": {
+              "kind": "pdaValueNode",
+              "pda": {
+                "kind": "pdaLinkNode",
+                "name": "config"
+              }
+            }
+          }
+        ],
+        "arguments": [
+          {
+            "kind": "instructionArgumentNode",
+            "name": "discriminator",
+            "defaultValueStrategy": "omitted",
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u8",
+              "endian": "le"
+            },
+            "defaultValue": {
+              "kind": "numberValueNode",
+              "number": 3
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "target",
+            "docs": [
+              "Address to add or remove as a Reporter."
+            ],
+            "type": {
+              "kind": "publicKeyTypeNode"
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "enabled",
+            "docs": [
+              "true to add, false to remove."
+            ],
+            "type": {
+              "kind": "booleanTypeNode",
+              "size": {
+                "kind": "numberTypeNode",
+                "format": "u8",
+                "endian": "le"
+              }
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ]
+      },
+      {
+        "kind": "instructionNode",
+        "name": "transferOwner",
+        "docs": [
+          "Hands the Owner role to a new address at once. Signed by the Owner."
+        ],
+        "optionalAccountStrategy": "programId",
+        "accounts": [
+          {
+            "kind": "instructionAccountNode",
+            "name": "owner",
+            "isWritable": false,
+            "isSigner": true,
+            "isOptional": false,
+            "docs": [
+              "Owner."
+            ]
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "config",
+            "isWritable": true,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Config PDA."
+            ],
+            "defaultValue": {
+              "kind": "pdaValueNode",
+              "pda": {
+                "kind": "pdaLinkNode",
+                "name": "config"
+              }
+            }
+          }
+        ],
+        "arguments": [
+          {
+            "kind": "instructionArgumentNode",
+            "name": "discriminator",
+            "defaultValueStrategy": "omitted",
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u8",
+              "endian": "le"
+            },
+            "defaultValue": {
+              "kind": "numberValueNode",
+              "number": 4
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "newOwner",
+            "docs": [
+              "New Owner, which does not sign."
+            ],
+            "type": {
+              "kind": "publicKeyTypeNode"
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ]
+      },
+      {
+        "kind": "instructionNode",
+        "name": "createFeed",
+        "docs": [
+          "Creates the Feed PDA of a feed ID. Signed by an Admin, which pays the rent."
+        ],
+        "optionalAccountStrategy": "programId",
+        "accounts": [
+          {
+            "kind": "instructionAccountNode",
+            "name": "admin",
+            "isWritable": true,
+            "isSigner": true,
+            "isOptional": false,
+            "docs": [
+              "Admin, pays the Feed rent."
+            ]
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "config",
+            "isWritable": false,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Config PDA."
+            ],
+            "defaultValue": {
+              "kind": "pdaValueNode",
+              "pda": {
+                "kind": "pdaLinkNode",
+                "name": "config"
+              }
+            }
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "feed",
+            "isWritable": true,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Feed PDA."
+            ],
+            "defaultValue": {
+              "kind": "pdaValueNode",
+              "pda": {
+                "kind": "pdaLinkNode",
+                "name": "feed"
+              },
+              "seeds": [
+                {
+                  "kind": "pdaSeedValueNode",
+                  "name": "feedId",
+                  "value": {
+                    "kind": "argumentValueNode",
+                    "name": "feedId"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "systemProgram",
+            "isWritable": false,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "System Program."
+            ],
+            "defaultValue": {
+              "kind": "publicKeyValueNode",
+              "publicKey": "11111111111111111111111111111111",
+              "identifier": "systemProgram"
+            }
+          }
+        ],
+        "arguments": [
+          {
+            "kind": "instructionArgumentNode",
+            "name": "discriminator",
+            "defaultValueStrategy": "omitted",
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u8",
+              "endian": "le"
+            },
+            "defaultValue": {
+              "kind": "numberValueNode",
+              "number": 5
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "feedId",
+            "docs": [
+              "Feed ID."
+            ],
+            "type": {
+              "kind": "fixedSizeTypeNode",
+              "size": 4,
+              "type": {
+                "kind": "bytesTypeNode"
+              }
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "decimals",
+            "docs": [
+              "Decimals of the price."
+            ],
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u8",
+              "endian": "le"
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "description",
+            "docs": [
+              "Description, at most 16 bytes."
+            ],
+            "type": {
+              "kind": "sizePrefixTypeNode",
+              "type": {
+                "kind": "stringTypeNode",
+                "encoding": "utf8"
+              },
+              "prefix": {
+                "kind": "numberTypeNode",
+                "format": "u8",
+                "endian": "le"
+              }
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ]
+      },
+      {
+        "kind": "instructionNode",
+        "name": "closeFeed",
+        "docs": [
+          "Permanently closes a Feed, keeping a 1-byte record and refunding the rest. Signed by the Owner."
+        ],
+        "optionalAccountStrategy": "programId",
+        "accounts": [
+          {
+            "kind": "instructionAccountNode",
+            "name": "owner",
+            "isWritable": false,
+            "isSigner": true,
+            "isOptional": false,
+            "docs": [
+              "Owner."
+            ]
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "config",
+            "isWritable": false,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Config PDA."
+            ],
+            "defaultValue": {
+              "kind": "pdaValueNode",
+              "pda": {
+                "kind": "pdaLinkNode",
+                "name": "config"
+              }
+            }
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "rentSysvar",
+            "isWritable": false,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Rent sysvar."
+            ],
+            "defaultValue": {
+              "kind": "publicKeyValueNode",
+              "publicKey": "SysvarRent111111111111111111111111111111111"
+            }
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "feed",
+            "isWritable": true,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Feed PDA."
+            ],
+            "defaultValue": {
+              "kind": "pdaValueNode",
+              "pda": {
+                "kind": "pdaLinkNode",
+                "name": "feed"
+              },
+              "seeds": [
+                {
+                  "kind": "pdaSeedValueNode",
+                  "name": "feedId",
+                  "value": {
+                    "kind": "argumentValueNode",
+                    "name": "feedId"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "kind": "instructionAccountNode",
+            "name": "recipient",
+            "isWritable": true,
+            "isSigner": false,
+            "isOptional": false,
+            "docs": [
+              "Receives the refund, an existing rent-exempt account."
+            ]
+          }
+        ],
+        "arguments": [
+          {
+            "kind": "instructionArgumentNode",
+            "name": "discriminator",
+            "defaultValueStrategy": "omitted",
+            "type": {
+              "kind": "numberTypeNode",
+              "format": "u8",
+              "endian": "le"
+            },
+            "defaultValue": {
+              "kind": "numberValueNode",
+              "number": 6
+            }
+          },
+          {
+            "kind": "instructionArgumentNode",
+            "name": "feedId",
+            "docs": [
+              "Feed ID."
+            ],
+            "type": {
+              "kind": "fixedSizeTypeNode",
+              "size": 4,
+              "type": {
+                "kind": "bytesTypeNode"
+              }
+            }
+          }
+        ],
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "name": "discriminator",
+            "offset": 0
+          }
+        ]
+      }
+    ],
+    "definedTypes": [
+      {
+        "kind": "definedTypeNode",
+        "name": "priceUpdate",
+        "docs": [
+          "One entry of an update_prices batch."
+        ],
+        "type": {
+          "kind": "structTypeNode",
+          "fields": [
+            {
+              "kind": "structFieldTypeNode",
+              "name": "feedId",
+              "docs": [
+                "Feed ID."
+              ],
+              "type": {
+                "kind": "fixedSizeTypeNode",
+                "size": 4,
+                "type": {
+                  "kind": "bytesTypeNode"
+                }
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "aggregatedTs",
+              "docs": [
+                "Aggregation time, Unix seconds as u48 little-endian."
+              ],
+              "type": {
+                "kind": "fixedSizeTypeNode",
+                "size": 6,
+                "type": {
+                  "kind": "bytesTypeNode"
+                }
+              }
+            },
+            {
+              "kind": "structFieldTypeNode",
+              "name": "price",
+              "docs": [
+                "Price, scaled by 10^decimals."
+              ],
+              "type": {
+                "kind": "numberTypeNode",
+                "format": "i128",
+                "endian": "le"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "pdas": [
+      {
+        "kind": "pdaNode",
+        "name": "config",
+        "docs": [
+          "The single Config PDA."
+        ],
+        "seeds": [
+          {
+            "kind": "constantPdaSeedNode",
+            "type": {
+              "kind": "stringTypeNode",
+              "encoding": "utf8"
+            },
+            "value": {
+              "kind": "stringValueNode",
+              "string": "config"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "pdaNode",
+        "name": "feed",
+        "docs": [
+          "Feed PDA of a feed ID, seeded by its 4 raw bytes."
+        ],
+        "seeds": [
+          {
+            "kind": "variablePdaSeedNode",
+            "name": "feedId",
+            "docs": [
+              "Feed ID."
+            ],
+            "type": {
+              "kind": "fixedSizeTypeNode",
+              "size": 4,
+              "type": {
+                "kind": "bytesTypeNode"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "errors": [
+      {
+        "kind": "errorNode",
+        "name": "invalidInstruction",
+        "code": 0,
+        "message": "Unknown instruction tag, or empty instruction data."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidInstructionDataLength",
+        "code": 1,
+        "message": "Instruction data length does not match the instruction."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidAccountCount",
+        "code": 2,
+        "message": "Number of accounts does not match the instruction."
+      },
+      {
+        "kind": "errorNode",
+        "name": "missingSignature",
+        "code": 3,
+        "message": "A required signer did not sign."
+      },
+      {
+        "kind": "errorNode",
+        "name": "accountNotWritable",
+        "code": 4,
+        "message": "An account that must be writable is not."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidSystemProgram",
+        "code": 5,
+        "message": "The account passed as the System Program has the wrong address."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidProgramAccount",
+        "code": 6,
+        "message": "The Program account's address is not this program's ID."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidProgramDataAddress",
+        "code": 7,
+        "message": "The ProgramData account is not the one recorded in the Program account."
+      },
+      {
+        "kind": "errorNode",
+        "name": "programNotUpgradeable",
+        "code": 8,
+        "message": "The program has no upgrade authority."
+      },
+      {
+        "kind": "errorNode",
+        "name": "notUpgradeAuthority",
+        "code": 9,
+        "message": "The signer is not the program's upgrade authority."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidConfigAddress",
+        "code": 10,
+        "message": "The Config account is not the canonical Config PDA."
+      },
+      {
+        "kind": "errorNode",
+        "name": "alreadyInitialized",
+        "code": 11,
+        "message": "The Config account already exists."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidEnabledFlag",
+        "code": 12,
+        "message": "The enabled flag is neither 0 nor 1."
+      },
+      {
+        "kind": "errorNode",
+        "name": "zeroAddressNotAllowed",
+        "code": 13,
+        "message": "The all-zero address cannot be the Owner, an Admin or a Reporter."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidConfigAccount",
+        "code": 14,
+        "message": "The Config account has the wrong owner, length or discriminator."
+      },
+      {
+        "kind": "errorNode",
+        "name": "notOwner",
+        "code": 15,
+        "message": "The signer is not the Owner recorded in Config."
+      },
+      {
+        "kind": "errorNode",
+        "name": "roleAlreadyAssigned",
+        "code": 16,
+        "message": "The address already holds this role."
+      },
+      {
+        "kind": "errorNode",
+        "name": "roleCapacityFull",
+        "code": 17,
+        "message": "All slots of this role are taken."
+      },
+      {
+        "kind": "errorNode",
+        "name": "roleNotFound",
+        "code": 18,
+        "message": "The address does not hold this role."
+      },
+      {
+        "kind": "errorNode",
+        "name": "newOwnerIsCurrentOwner",
+        "code": 19,
+        "message": "The new Owner is already the Owner."
+      },
+      {
+        "kind": "errorNode",
+        "name": "descriptionTooLong",
+        "code": 20,
+        "message": "The description is longer than 16 bytes."
+      },
+      {
+        "kind": "errorNode",
+        "name": "notAdmin",
+        "code": 21,
+        "message": "The signer is not an Admin."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidFeedAddress",
+        "code": 22,
+        "message": "The Feed account is not the canonical Feed PDA of the feed ID."
+      },
+      {
+        "kind": "errorNode",
+        "name": "feedAlreadyExists",
+        "code": 23,
+        "message": "The Feed account already exists."
+      },
+      {
+        "kind": "errorNode",
+        "name": "feedClosed",
+        "code": 24,
+        "message": "The feed is closed and cannot be created, updated or closed again."
+      },
+      {
+        "kind": "errorNode",
+        "name": "notReporter",
+        "code": 25,
+        "message": "The signer is not a Reporter."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidFeedOwner",
+        "code": 26,
+        "message": "The account passed as a Feed is not owned by this program."
+      },
+      {
+        "kind": "errorNode",
+        "name": "feedIdMismatch",
+        "code": 27,
+        "message": "An update entry's feed ID differs from the one stored in the Feed account."
+      },
+      {
+        "kind": "errorNode",
+        "name": "staleTimestamp",
+        "code": 28,
+        "message": "An update entry's aggregated timestamp is not after the stored one."
+      },
+      {
+        "kind": "errorNode",
+        "name": "timestampTooFarInFuture",
+        "code": 29,
+        "message": "An update entry's aggregated timestamp is at least 60 seconds after the Clock time."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidClockSysvar",
+        "code": 30,
+        "message": "The account passed as the Clock sysvar has the wrong address."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidUpdateCount",
+        "code": 31,
+        "message": "The update count is 0 or does not match the instruction data length."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidFeedDataLength",
+        "code": 32,
+        "message": "The Feed account is owned by this program but has neither a Feed's nor a closed record's length."
+      },
+      {
+        "kind": "errorNode",
+        "name": "recipientIsFeed",
+        "code": 33,
+        "message": "The refund recipient is the Feed being closed."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidRentSysvar",
+        "code": 34,
+        "message": "The account passed as the Rent sysvar has the wrong address."
+      },
+      {
+        "kind": "errorNode",
+        "name": "invalidFeedDiscriminator",
+        "code": 35,
+        "message": "The account passed as a Feed has a Feed's or closed record's length but the wrong discriminator."
+      }
+    ]
+  }
+}

@@ -47,6 +47,7 @@ jobs:
           for crate in \
             atlas-push-oracle \
             atlas-push-oracle-interface \
+            atlas-push-oracle-cli \
             atlas-push-oracle-sdk \
             atlas-push-oracle-anchor \
             atlas-pull-verifier-interface \
@@ -56,4 +57,6 @@ jobs:
           done
 
       - name: Test
-        run: just test atlas-push-oracle
+        run: |
+          just test atlas-push-oracle
+          cargo test -p atlas-push-oracle-interface -p atlas-push-oracle-cli

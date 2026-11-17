@@ -49,6 +49,8 @@ enum Command {
     CreateFeed(CreateFeedArgs),
     /// Show the Owner, Admins and Reporters held by the Config.
     Config,
+    /// Print the program address of the cluster.
+    ProgramId,
 }
 
 #[derive(Args)]
@@ -108,6 +110,10 @@ fn main() -> Result<()> {
         Command::SetReporter(args) => set_role(&rpc, cluster, &program_id, SET_REPORTER, args),
         Command::CreateFeed(args) => create_feed(&rpc, cluster, &program_id, args),
         Command::Config => show_config(&rpc, &program_id),
+        Command::ProgramId => {
+            println!("{program_id}");
+            Ok(())
+        }
     }
 }
 

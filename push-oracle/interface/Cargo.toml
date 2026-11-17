@@ -8,8 +8,13 @@ edition.workspace = true
 repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
+# Only the generated IDL is published, not its generator.
+exclude = ["idl/generate.mjs", "idl/package.json", "idl/package-lock.json", "idl/node_modules"]
 
 [dependencies]
+
+[dev-dependencies]
+serde_json = "1"
 
 [lints]
 workspace = true

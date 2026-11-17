@@ -41,13 +41,13 @@ impl Cluster {
         format!("{}_KEYPAIR_PATH", self.env_prefix())
     }
 
-    /// Solscan page of the transaction `signature` on this cluster.
-    pub fn solscan_transaction_url(self, signature: impl Display) -> String {
+    /// Solana Explorer page of the transaction `signature` on this cluster.
+    pub fn explorer_transaction_url(self, signature: impl Display) -> String {
         let query = match self {
             Self::Devnet => "?cluster=devnet",
             Self::MainnetBeta => "",
         };
-        format!("https://solscan.io/tx/{signature}{query}")
+        format!("https://explorer.solana.com/tx/{signature}{query}")
     }
 
     /// Prefix of this cluster's environment variables.

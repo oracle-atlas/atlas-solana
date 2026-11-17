@@ -1,0 +1,10 @@
+{
+  "name": "atlas-push-oracle-idl",
+  "private": true,
+  "description": "Generates and uploads the Codama IDL of the Atlas Push Oracle program",
+  "type": "module",
+  "devDependencies": {
+    "@solana-program/program-metadata": "0.11.0",
+    "codama": "1.11.0"
+  }
+}

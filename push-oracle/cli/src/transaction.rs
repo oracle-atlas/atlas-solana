@@ -73,7 +73,7 @@ pub fn run(
         .send_and_confirm_transaction(&transaction)
         .context("Failed to send the transaction")?;
     println!("Signature: {signature}");
-    println!("{}", cluster.solscan_transaction_url(signature));
+    println!("{}", cluster.explorer_transaction_url(signature));
     Ok(())
 }
 

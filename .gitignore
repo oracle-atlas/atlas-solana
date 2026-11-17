@@ -3,3 +3,4 @@
 *.so
 **/*-keypair.json
 .env
+node_modules/
