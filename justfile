@@ -21,6 +21,13 @@ size program: (build program)
 test program: (build program)
     cargo test -p {{program}}
 
+# Example: just bench atlas-push-oracle
+# Build a program, then run its benches/compute_units.rs, which records the
+# compute units in benches/compute_units.md. A new table goes on top only
+# when a number changes, older ones stay below.
+bench program: (build program)
+    cargo bench -p {{program}} --bench compute_units
+
 # Example: just lint atlas-push-oracle
 # Check formatting, clippy and (for programs) SBF compiler warnings and stack-frame overflows for one crate.
 lint crate:

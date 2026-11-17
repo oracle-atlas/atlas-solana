@@ -19,10 +19,12 @@ categories = ["cryptography::cryptocurrencies", "no-std"]
 [workspace.dependencies]
 pinocchio = { version = "=0.11.2", default-features = false }
 pinocchio-system = "=0.6.1"
-# Test-only (dev-dependencies). Add mollusk-svm-bencher =0.16.4 with the CU bench.
-# mollusk 0.17.x (agave 4.4) cannot share a lockfile with litesvm 0.18.x
-# (agave 4.3), and pinocchio 0.12 cannot share one with litesvm 0.18.2.
+# Test-only (dev-dependencies), pinned exactly since they share one lockfile.
+# litesvm 0.18.2 (agave 4.3) conflicts with mollusk 0.17.x (agave 4.4) and with
+# pinocchio 0.12, which keeps mollusk at 0.16.4 and pinocchio at 0.11.2.
+# mollusk-svm-bencher must stay at the mollusk-svm version.
 mollusk-svm = "=0.16.4"
+mollusk-svm-bencher = "=0.16.4"
 litesvm = "=0.18.2"
 # Internal crates: path-only during development. Before publishing to
 # crates.io, add `version = "..."` matching each crate's own version

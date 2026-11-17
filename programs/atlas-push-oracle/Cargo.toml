@@ -24,6 +24,7 @@ workspace = true
 [dev-dependencies]
 atlas-push-oracle-interface = { workspace = true }
 mollusk-svm = { workspace = true }
+mollusk-svm-bencher = { workspace = true, features = ["cpi-compute-units"] }
 solana-account = "4.3"
 solana-address = { version = "2", features = ["atomic", "curve25519"] }
 solana-clock = "3.2"
@@ -41,3 +42,7 @@ litesvm = { workspace = true }
 base64 = "0.22"
 bincode = "1.3"
 wincode = "0.6"
+
+[[bench]]
+name = "compute_units"
+harness = false
