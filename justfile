@@ -22,11 +22,21 @@ test program: (build program)
     cargo test -p {{program}}
 
 # Example: just bench atlas-push-oracle
-# Build a program, then run its benches/compute_units.rs, which records the
-# compute units in benches/compute_units.md. A new table goes on top only
-# when a number changes, older ones stay below.
+# Writes benches/compute_units.md, adding a table on top only when a number
+# changes, older ones stay below.
+# Build a program, then run its benches/compute_units.rs to record compute units.
 bench program: (build program)
     cargo bench -p {{program}} --bench compute_units
+
+# Example: just deploy atlas-push-oracle devnet /path/to/program-keypair.json /path/to/authority-keypair.json
+# `cluster`: devnet, testnet, mainnet-beta or an RPC URL. `upgrade_authority` signs and pays.
+# Test a program, then deploy it at the address of `program_keypair`, or upgrade it there.
+deploy program cluster program_keypair upgrade_authority: (test program)
+    solana program deploy target/deploy/{{replace(program, '-', '_')}}.so \
+        --url {{cluster}} \
+        --program-id {{program_keypair}} \
+        --keypair {{upgrade_authority}} \
+        --upgrade-authority {{upgrade_authority}}
 
 # Example: just lint atlas-push-oracle
 # Check formatting, clippy and (for programs) SBF compiler warnings and stack-frame overflows for one crate.
