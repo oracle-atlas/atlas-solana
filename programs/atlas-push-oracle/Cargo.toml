@@ -26,11 +26,18 @@ atlas-push-oracle-interface = { workspace = true }
 mollusk-svm = { workspace = true }
 solana-account = "4.3"
 solana-address = { version = "2", features = ["atomic", "curve25519"] }
+solana-clock = "3.2"
 solana-instruction = "3.2"
+solana-keypair = "3.1"
 solana-loader-v3-interface = { version = "7", features = ["serde"] }
+solana-message = "4.6"
 solana-program-error = "3"
 solana-sdk-ids = "3.1"
+solana-signer = "3.0"
 solana-svm-log-collector = "4.3"
+solana-transaction = { version = "4.3", features = ["wincode"] }
+solana-transaction-error = "3.4"
 litesvm = { workspace = true }
 base64 = "0.22"
 bincode = "1.3"
+wincode = "0.6"

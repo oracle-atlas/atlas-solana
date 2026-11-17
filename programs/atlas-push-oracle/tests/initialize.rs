@@ -64,15 +64,6 @@ impl Case {
 /// Length of the placeholder program bytes after the ProgramData header.
 const PROGRAM_BYTES_LEN: usize = 64;
 
-/// ProgramData address of `PROGRAM_ID`.
-fn program_data_address() -> Address {
-    Address::find_program_address(
-        &[PROGRAM_ID.as_ref()],
-        &solana_sdk_ids::bpf_loader_upgradeable::id(),
-    )
-    .0
-}
-
 /// Loader v3 ProgramData account with the given upgrade authority.
 fn program_data_account(upgrade_authority: Option<Address>) -> Account {
     let mut data =

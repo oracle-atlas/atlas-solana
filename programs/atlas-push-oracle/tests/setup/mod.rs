@@ -1,4 +1,4 @@
-//! Shared Mollusk test helpers.
+//! Shared test helpers for the Mollusk and LiteSVM tests.
 // Each test file compiles this module separately and uses only part of it.
 #![allow(dead_code)]
 
@@ -107,19 +107,21 @@ pub fn take_events(mollusk: &Mollusk) -> Vec<Vec<u8>> {
         .logger
         .as_ref()
         .expect("Failed to get the log collector, Mollusk logger is not set");
-    let events = logger
-        .borrow()
-        .get_recorded_content()
-        .iter()
+    let events = decode_program_data(logger.borrow().get_recorded_content());
+    *logger.borrow_mut() = LogCollector::default();
+    events
+}
+
+/// Decoded payloads of the `Program data:` lines in `logs`.
+pub fn decode_program_data(logs: &[String]) -> Vec<Vec<u8>> {
+    logs.iter()
         .filter_map(|line| line.strip_prefix("Program data: "))
         .map(|b64| {
             STANDARD
                 .decode(b64)
                 .expect("Failed to decode event data as base64")
         })
-        .collect();
-    *logger.borrow_mut() = LogCollector::default();
-    events
+        .collect()
 }
 
 /// System-owned account with no data and the given lamports.
@@ -138,6 +140,15 @@ pub fn resulting_account(result: &InstructionResult, address: &Address) -> Accou
         .get_account(address)
         .expect("Failed to find the account in the instruction result")
         .clone()
+}
+
+/// ProgramData address of `PROGRAM_ID`.
+pub fn program_data_address() -> Address {
+    Address::find_program_address(
+        &[PROGRAM_ID.as_ref()],
+        &solana_sdk_ids::bpf_loader_upgradeable::id(),
+    )
+    .0
 }
 
 /// Canonical Config PDA.
