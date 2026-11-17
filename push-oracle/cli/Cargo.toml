@@ -1,0 +1,29 @@
+[package]
+name = "atlas-push-oracle-cli"
+description = "Command-line tool to administer the Atlas Push Oracle program"
+license = "MIT"
+publish = false
+version = "0.0.1"
+edition.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "atlas-push-oracle"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+atlas-push-oracle-interface = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+solana-address = { version = "2", features = ["curve25519", "decode"] }
+solana-commitment-config = "3"
+solana-instruction = "3.2"
+solana-keypair = "3.1"
+solana-message = "4.6"
+solana-rpc-client = "~4.3"
+solana-sdk-ids = "3.1"
+solana-signer = "3.0"
+solana-transaction = "4.3"
+
+[lints]
+workspace = true

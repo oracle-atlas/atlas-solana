@@ -5,6 +5,7 @@ members = [
     "push-oracle/interface",
     "push-oracle/sdk",
     "push-oracle/anchor",
+    "push-oracle/cli",
     "pull-verifier/interface",
     "pull-verifier/sdk",
     "pull-verifier/anchor",

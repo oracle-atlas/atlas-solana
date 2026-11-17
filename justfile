@@ -2,6 +2,9 @@
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+# Load personal settings from `.env`, see `.env.example`.
+set dotenv-load
+
 # List available recipes.
 default:
     @just --list
@@ -37,6 +40,16 @@ deploy program cluster program_keypair upgrade_authority: (test program)
         --program-id {{program_keypair}} \
         --keypair {{upgrade_authority}} \
         --upgrade-authority {{upgrade_authority}}
+
+# Example: just push-oracle devnet config
+#          just push-oracle devnet set-admin <A>,<B> true,false --send
+#          just push-oracle devnet set-reporter <A>,<B>,<C> true,true,true --send
+#          just push-oracle devnet create-feed 1,2,3 BTC/USD,ETH/USD,SOL/USD --decimals 18 --send
+# `cluster`: devnet or mainnet-beta. Keypair paths in `args` must be absolute,
+# `-k` defaults to the cluster's keypair in `.env`.
+# Run the Push Oracle CLI on `cluster`, passing `args` to it.
+push-oracle cluster *args:
+    cargo run -q -p atlas-push-oracle-cli -- --cluster {{cluster}} {{args}}
 
 # Example: just lint atlas-push-oracle
 # Check formatting, clippy and (for programs) SBF compiler warnings and stack-frame overflows for one crate.

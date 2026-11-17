@@ -22,6 +22,17 @@ pub mod discriminator {
     pub const CLOSED_FEED: u8 = 3;
 }
 
+/// Program addresses per cluster.
+pub mod program_id {
+    use crate::ADDRESS_LEN;
+
+    /// Devnet: `J8u7gVafu4yji2d4WJHSzsgAg2yP1FKMiaY8mLXzHqYC`.
+    pub const DEVNET: [u8; ADDRESS_LEN] = [
+        254, 156, 171, 149, 4, 59, 229, 231, 244, 132, 16, 98, 161, 88, 202, 15, 199, 252, 52, 40,
+        221, 150, 153, 231, 187, 58, 118, 241, 199, 109, 207, 97,
+    ];
+}
+
 /// PDA seeds.
 pub mod seeds {
     /// Seed of the single Config PDA: `[b"config"]`.
