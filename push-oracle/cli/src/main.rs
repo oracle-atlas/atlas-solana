@@ -4,16 +4,16 @@
 
 mod cluster;
 mod instruction;
+mod query;
 mod transaction;
 
 use {
     anyhow::{bail, Context, Result},
     atlas_push_oracle_interface::{
-        discriminator,
         instruction::{SET_ADMIN, SET_REPORTER},
-        state::{Config, Pod},
-        DESCRIPTION_LEN,
+        program_id, DESCRIPTION_LEN,
     },
+    atlas_push_oracle_sdk::FeedId,
     clap::{Args, Parser, Subcommand},
     cluster::{env_var, Cluster},
     solana_address::Address,
@@ -23,6 +23,9 @@ use {
     solana_signer::Signer,
     std::path::PathBuf,
 };
+
+/// Program address, the same on every cluster.
+const PROGRAM_ID: Address = Address::new_from_array(program_id::ID);
 
 #[derive(Parser)]
 #[command(
@@ -49,6 +52,11 @@ enum Command {
     CreateFeed(CreateFeedArgs),
     /// Show the Owner, Admins and Reporters held by the Config.
     Config,
+    /// Show a Feed's price, timestamps and description.
+    Feed {
+        /// Feed ID as decimal u32.
+        feed_id: u32,
+    },
     /// Print the program address of the cluster.
     ProgramId,
 }
@@ -98,18 +106,20 @@ struct CreateFeedArgs {
 fn main() -> Result<()> {
     let cli = Cli::parse();
     let cluster = cli.cluster;
+    // Fails on a cluster the program is not deployed on
     let program_id = cluster.program_id()?;
     let rpc = RpcClient::new_with_commitment(cluster.rpc_url(), CommitmentConfig::confirmed());
     match cli.command {
         Command::Init(signer) => {
             let keypair = read_keypair(&signer, cluster)?;
-            let instruction = instruction::initialize(&program_id, &keypair.pubkey());
+            let instruction = instruction::initialize(&keypair.pubkey());
             transaction::run(&rpc, cluster, &keypair, &[instruction], signer.send)
         }
-        Command::SetAdmin(args) => set_role(&rpc, cluster, &program_id, SET_ADMIN, args),
-        Command::SetReporter(args) => set_role(&rpc, cluster, &program_id, SET_REPORTER, args),
-        Command::CreateFeed(args) => create_feed(&rpc, cluster, &program_id, args),
-        Command::Config => show_config(&rpc, &program_id),
+        Command::SetAdmin(args) => set_role(&rpc, cluster, SET_ADMIN, args),
+        Command::SetReporter(args) => set_role(&rpc, cluster, SET_REPORTER, args),
+        Command::CreateFeed(args) => create_feed(&rpc, cluster, args),
+        Command::Config => query::show_config(&rpc),
+        Command::Feed { feed_id } => query::show_feed(&rpc, FeedId::new(feed_id)),
         Command::ProgramId => {
             println!("{program_id}");
             Ok(())
@@ -117,13 +127,7 @@ fn main() -> Result<()> {
     }
 }
 
-fn set_role(
-    rpc: &RpcClient,
-    cluster: Cluster,
-    program_id: &Address,
-    tag: u8,
-    args: SetRoleArgs,
-) -> Result<()> {
+fn set_role(rpc: &RpcClient, cluster: Cluster, tag: u8, args: SetRoleArgs) -> Result<()> {
     if args.enabled.len() != args.targets.len() {
         bail!(
             "Got {} targets but {} enabled flags, pass one flag per target",
@@ -142,19 +146,12 @@ fn set_role(
         .targets
         .iter()
         .zip(&args.enabled)
-        .map(|(target, enabled)| {
-            instruction::set_role(program_id, tag, &keypair.pubkey(), target, *enabled)
-        })
+        .map(|(target, enabled)| instruction::set_role(tag, &keypair.pubkey(), target, *enabled))
         .collect();
     transaction::run(rpc, cluster, &keypair, &instructions, args.signer.send)
 }
 
-fn create_feed(
-    rpc: &RpcClient,
-    cluster: Cluster,
-    program_id: &Address,
-    args: CreateFeedArgs,
-) -> Result<()> {
+fn create_feed(rpc: &RpcClient, cluster: Cluster, args: CreateFeedArgs) -> Result<()> {
     if args.descriptions.len() != args.feed_ids.len() {
         bail!(
             "Got {} feed IDs but {} descriptions, pass one description per feed ID",
@@ -180,46 +177,14 @@ fn create_feed(
         .zip(&args.descriptions)
         .map(|(feed_id, description)| {
             instruction::create_feed(
-                program_id,
                 &keypair.pubkey(),
-                feed_id.to_be_bytes(),
+                FeedId::new(*feed_id),
                 args.decimals,
                 description.as_bytes(),
             )
         })
         .collect();
     transaction::run(rpc, cluster, &keypair, &instructions, args.signer.send)
-}
-
-fn show_config(rpc: &RpcClient, program_id: &Address) -> Result<()> {
-    let address = instruction::config_address(program_id);
-    let account = rpc
-        .get_account(&address)
-        .with_context(|| format!("Failed to read the Config account {address}"))?;
-    if account.owner != *program_id {
-        bail!("The Config account {address} is not owned by the program");
-    }
-    let Some(config) = Config::from_bytes(&account.data) else {
-        bail!("The Config account {address} has an unexpected length");
-    };
-    if config.discriminator != discriminator::CONFIG {
-        bail!("The Config account {address} has the wrong discriminator");
-    }
-    let admins = &config.admins[..config.admin_count as usize];
-    let reporters = &config.reporters[..config.reporter_count as usize];
-    println!("Config     {address}");
-    println!("Owner      {}", Address::new_from_array(config.owner));
-    print_addresses("Admins", admins);
-    print_addresses("Reporters", reporters);
-    Ok(())
-}
-
-/// Prints `label (count)` followed by one address per line.
-fn print_addresses(label: &str, addresses: &[[u8; 32]]) {
-    println!("{label} ({})", addresses.len());
-    for address in addresses {
-        println!("           {}", Address::new_from_array(*address));
-    }
 }
 
 /// Reads the `--keypair` file, or the one named by the cluster's

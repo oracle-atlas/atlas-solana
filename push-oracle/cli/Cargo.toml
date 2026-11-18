@@ -14,6 +14,7 @@ path = "src/main.rs"
 [dependencies]
 anyhow = "1"
 atlas-push-oracle-interface = { workspace = true }
+atlas-push-oracle-sdk = { workspace = true, features = ["client"] }
 clap = { version = "4", features = ["derive"] }
 solana-address = { version = "2", features = ["curve25519", "decode"] }
 solana-commitment-config = "3"

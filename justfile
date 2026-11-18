@@ -46,6 +46,7 @@ deploy program cluster program_keypair upgrade_authority: (test program)
         --upgrade-authority {{upgrade_authority}}
 
 # Example: just push-oracle devnet config
+#          just push-oracle devnet feed 1
 #          just push-oracle devnet set-admin <A>,<B> true,false --send
 #          just push-oracle devnet set-reporter <A>,<B>,<C> true,true,true --send
 #          just push-oracle devnet create-feed 1,2,3 BTC/USD,ETH/USD,SOL/USD --decimals 18 --send

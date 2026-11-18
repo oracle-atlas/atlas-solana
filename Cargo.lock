@@ -590,6 +590,7 @@ version = "0.0.1"
 dependencies = [
  "anyhow",
  "atlas-push-oracle-interface",
+ "atlas-push-oracle-sdk",
  "clap",
  "solana-address 2.7.0",
  "solana-commitment-config",

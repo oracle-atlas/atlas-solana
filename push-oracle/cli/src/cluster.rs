@@ -2,8 +2,8 @@
 //! interface crate and their settings from the environment.
 
 use {
+    crate::PROGRAM_ID,
     anyhow::{bail, Result},
-    atlas_push_oracle_interface::program_id,
     clap::ValueEnum,
     solana_address::Address,
     std::fmt::Display,
@@ -17,10 +17,10 @@ pub enum Cluster {
 }
 
 impl Cluster {
-    /// Program address deployed on this cluster.
+    /// The program address, or an error if the program is not deployed on this cluster.
     pub fn program_id(self) -> Result<Address> {
         match self {
-            Self::Devnet => Ok(Address::new_from_array(program_id::ID)),
+            Self::Devnet => Ok(PROGRAM_ID),
             Self::MainnetBeta => bail!("The program is not deployed on mainnet-beta yet"),
         }
     }
@@ -67,7 +67,7 @@ pub fn env_var(name: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use {super::*, std::str::FromStr};
+    use {super::*, atlas_push_oracle_interface::program_id, std::str::FromStr};
 
     #[test]
     fn program_id_matches_its_address() {
