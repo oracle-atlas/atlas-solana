@@ -11,7 +11,7 @@ use {
     anyhow::{bail, Context, Result},
     atlas_push_oracle_interface::{
         instruction::{SET_ADMIN, SET_REPORTER},
-        program_id, DESCRIPTION_LEN,
+        DESCRIPTION_LEN,
     },
     atlas_push_oracle_sdk::FeedId,
     clap::{Args, Parser, Subcommand},
@@ -25,7 +25,7 @@ use {
 };
 
 /// Program address, the same on every cluster.
-const PROGRAM_ID: Address = Address::new_from_array(program_id::ID);
+const PROGRAM_ID: Address = Address::new_from_array(atlas_push_oracle_sdk::PROGRAM_ID);
 
 #[derive(Parser)]
 #[command(

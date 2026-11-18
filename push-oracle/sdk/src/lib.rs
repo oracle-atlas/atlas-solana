@@ -23,7 +23,7 @@ mod feed_account;
 mod feed_id;
 
 pub use {
-    atlas_push_oracle_interface as interface,
+    atlas_push_oracle_interface::program_id::ID as PROGRAM_ID,
     error::SdkError,
     feed_account::{FeedAccount, FeedPrice},
     feed_id::FeedId,

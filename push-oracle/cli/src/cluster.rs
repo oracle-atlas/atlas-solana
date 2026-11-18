@@ -67,12 +67,12 @@ pub fn env_var(name: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use {super::*, atlas_push_oracle_interface::program_id, std::str::FromStr};
+    use {super::*, std::str::FromStr};
 
     #[test]
     fn program_id_matches_its_address() {
         let address = Address::from_str("J8u7gVafu4yji2d4WJHSzsgAg2yP1FKMiaY8mLXzHqYC")
             .expect("Failed to parse the program address");
-        assert_eq!(address.to_bytes(), program_id::ID);
+        assert_eq!(address, PROGRAM_ID);
     }
 }
