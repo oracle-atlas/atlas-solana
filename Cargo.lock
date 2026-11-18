@@ -618,6 +618,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "atlas-push-oracle-sdk-pinocchio-consumer"
+version = "0.0.0"
+dependencies = [
+ "atlas-push-oracle-interface",
+ "atlas-push-oracle-sdk",
+ "mollusk-svm",
+ "pinocchio",
+ "solana-account",
+ "solana-address 2.7.0",
+ "solana-instruction 3.5.1",
+ "solana-program-error",
+]
+
+[[package]]
 name = "atomic-waker"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

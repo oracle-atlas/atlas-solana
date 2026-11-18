@@ -12,7 +12,11 @@ default:
 # Example: just build atlas-push-oracle
 # Build one program for SBF v3 (built alone so other programs' features don't leak in).
 build program:
-    cargo build-sbf --manifest-path programs/{{program}}/Cargo.toml --arch v3
+    cargo build-sbf --manifest-path "$(just _manifest {{program}})" --arch v3
+
+# Path of a workspace crate's Cargo.toml, found by its package name.
+_manifest crate:
+    @cargo pkgid -p {{crate}} | sed -e 's|^path+file://||' -e 's|#.*|/Cargo.toml|'
 
 # Example: just size atlas-push-oracle
 # Build a program and print the size of its .so.
@@ -88,9 +92,10 @@ lint crate:
     if [ "{{crate}}" = atlas-push-oracle-sdk ]; then
         cargo clippy -p {{crate}} --all-targets --all-features -- -D warnings
     fi
-    if [ -d programs/{{crate}} ]; then
+    manifest=$(just _manifest {{crate}})
+    if grep -q '"cdylib"' "$manifest"; then
         # Clippy only sees the empty host crate (and the tests) and is not shipped
         # for SBF. The on-chain code is checked through the SBF build's warnings.
-        out=$(cargo build-sbf --manifest-path programs/{{crate}}/Cargo.toml --arch v3 2>&1) || { echo "$out"; exit 1; }
+        out=$(cargo build-sbf --manifest-path "$manifest" --arch v3 2>&1) || { echo "$out"; exit 1; }
         if grep -qE '^warning: `[^`]+` \(lib\) generated|overflows the maximum allowed frame space' <<<"$out"; then echo "$out"; exit 1; fi
     fi
