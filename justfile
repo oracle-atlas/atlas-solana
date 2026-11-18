@@ -78,12 +78,16 @@ upload-push-oracle-idl cluster: generate-push-oracle-idl
     npx program-metadata --keypair "$keypair" --rpc "$rpc" write idl "$program_id" atlas_push_oracle.json
 
 # Example: just lint atlas-push-oracle
-# Check formatting, clippy and (for programs) SBF compiler warnings and stack-frame overflows for one crate.
+# Check formatting, clippy (also with all features for the SDK) and (for programs) SBF compiler warnings and stack-frame overflows for one crate.
 lint crate:
     #!/usr/bin/env bash
     set -euo pipefail
     cargo fmt -p {{crate}} --check
     cargo clippy -p {{crate}} --all-targets -- -D warnings
+    # The SDK's `client` feature compiles extra code, checked with all features.
+    if [ "{{crate}}" = atlas-push-oracle-sdk ]; then
+        cargo clippy -p {{crate}} --all-targets --all-features -- -D warnings
+    fi
     if [ -d programs/{{crate}} ]; then
         # Clippy only sees the empty host crate (and the tests) and is not shipped
         # for SBF. The on-chain code is checked through the SBF build's warnings.

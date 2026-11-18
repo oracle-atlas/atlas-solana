@@ -20,7 +20,7 @@ impl Cluster {
     /// Program address deployed on this cluster.
     pub fn program_id(self) -> Result<Address> {
         match self {
-            Self::Devnet => Ok(Address::new_from_array(program_id::DEVNET)),
+            Self::Devnet => Ok(Address::new_from_array(program_id::ID)),
             Self::MainnetBeta => bail!("The program is not deployed on mainnet-beta yet"),
         }
     }
@@ -70,9 +70,9 @@ mod tests {
     use {super::*, std::str::FromStr};
 
     #[test]
-    fn devnet_program_id_matches_its_address() {
+    fn program_id_matches_its_address() {
         let address = Address::from_str("J8u7gVafu4yji2d4WJHSzsgAg2yP1FKMiaY8mLXzHqYC")
-            .expect("Failed to parse the devnet program address");
-        assert_eq!(address.to_bytes(), program_id::DEVNET);
+            .expect("Failed to parse the program address");
+        assert_eq!(address.to_bytes(), program_id::ID);
     }
 }

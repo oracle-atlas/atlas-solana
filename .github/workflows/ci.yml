@@ -59,4 +59,4 @@ jobs:
       - name: Test
         run: |
           just test atlas-push-oracle
-          cargo test -p atlas-push-oracle-interface -p atlas-push-oracle-cli
+          cargo test -p atlas-push-oracle-interface -p atlas-push-oracle-cli -p atlas-push-oracle-sdk --all-features

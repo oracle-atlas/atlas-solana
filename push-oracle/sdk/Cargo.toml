@@ -9,8 +9,16 @@ repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[features]
+# Off-chain helpers: Feed address derivation and loading without a feed ID.
+client = ["dep:solana-address"]
+
 [dependencies]
 atlas-push-oracle-interface = { workspace = true }
+solana-address = { version = "2", features = ["curve25519"], optional = true }
+
+[dev-dependencies]
+solana-address = { version = "2", features = ["curve25519"] }
 
 [lints]
 workspace = true

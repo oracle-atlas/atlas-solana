@@ -614,6 +614,7 @@ name = "atlas-push-oracle-sdk"
 version = "0.0.1"
 dependencies = [
  "atlas-push-oracle-interface",
+ "solana-address 2.7.0",
 ]
 
 [[package]]
