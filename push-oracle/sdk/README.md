@@ -57,8 +57,9 @@ Anchor support will be provided by a dedicated crate,
 shown for `solana-program`, since Anchor accounts expose the same
 `AccountInfo`.
 
-A complete program with tests is available in
-[`examples/pinocchio-consumer`](examples/pinocchio-consumer).
+Complete programs with tests are available for both frameworks:
+[`examples/pinocchio-consumer`](examples/pinocchio-consumer) and
+[`examples/native-consumer`](examples/native-consumer).
 
 ## Checks
 

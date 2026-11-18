@@ -6,6 +6,7 @@ members = [
     "push-oracle/sdk",
     "push-oracle/anchor",
     "push-oracle/cli",
+    "push-oracle/sdk/examples/native-consumer",
     "push-oracle/sdk/examples/pinocchio-consumer",
     "pull-verifier/interface",
     "pull-verifier/sdk",

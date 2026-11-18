@@ -49,6 +49,7 @@ jobs:
             atlas-push-oracle-interface \
             atlas-push-oracle-cli \
             atlas-push-oracle-sdk \
+            atlas-push-oracle-sdk-native-consumer \
             atlas-push-oracle-sdk-pinocchio-consumer \
             atlas-push-oracle-anchor \
             atlas-pull-verifier-interface \
@@ -60,5 +61,6 @@ jobs:
       - name: Test
         run: |
           just test atlas-push-oracle
+          just test atlas-push-oracle-sdk-native-consumer
           just test atlas-push-oracle-sdk-pinocchio-consumer
           cargo test -p atlas-push-oracle-interface -p atlas-push-oracle-cli -p atlas-push-oracle-sdk --all-features
