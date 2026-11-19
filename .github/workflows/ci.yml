@@ -64,3 +64,6 @@ jobs:
           just test atlas-push-oracle-sdk-native-consumer
           just test atlas-push-oracle-sdk-pinocchio-consumer
           cargo test -p atlas-push-oracle-interface -p atlas-push-oracle-cli -p atlas-push-oracle-sdk --all-features
+          # Once per Solana crate version, as solana-v3 and solana-v4 are mutually exclusive
+          cargo test -p atlas-push-oracle-anchor
+          cargo test -p atlas-push-oracle-anchor --no-default-features --features solana-v4

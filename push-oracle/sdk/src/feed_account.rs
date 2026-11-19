@@ -30,6 +30,24 @@ pub struct FeedPrice {
     pub onchain_slot: u64,
 }
 
+impl FeedPrice {
+    /// The price, if aggregated at most `max_age` seconds before `now`, the
+    /// Clock `unix_timestamp`. An aggregation time after `now` counts as age 0.
+    /// Fails with `PriceTooOld`.
+    ///
+    /// `now` is not checked to be positive, as the Clock time is never negative
+    /// on chain. A negative `now` would count every price as age 0.
+    pub fn no_older_than(self, now: i64, max_age: u64) -> Result<Self, SdkError> {
+        // A Feed's aggregation time is below 2^48, so the cast is lossless for
+        // prices read from a Feed.
+        let age = now.saturating_sub(self.aggregated_ts as i64).max(0) as u64;
+        if age > max_age {
+            return Err(SdkError::PriceTooOld);
+        }
+        Ok(self)
+    }
+}
+
 impl<'a> FeedAccount<'a> {
     /// Loads the Feed of `feed_id` from an account's owner and data.
     ///
@@ -81,28 +99,19 @@ impl<'a> FeedAccount<'a> {
     }
 
     /// The price, if aggregated at most `max_age` seconds before `now`, the
-    /// Clock `unix_timestamp`. An aggregation time after `now` counts as age 0.
-    /// Fails with `NeverUpdated` or `PriceTooOld`.
-    ///
-    /// `now` is not checked to be positive, as the Clock time is never negative
-    /// on chain. A negative `now` would count every price as age 0.
+    /// Clock `unix_timestamp`. Fails with `NeverUpdated` or `PriceTooOld`.
     pub fn price_no_older_than(&self, now: i64, max_age: u64) -> Result<FeedPrice, SdkError> {
-        let price = self.price_ignoring_age().ok_or(SdkError::NeverUpdated)?;
-        // The aggregation time is below 2^48, so the cast is lossless.
-        let age = now.saturating_sub(price.aggregated_ts as i64).max(0) as u64;
-        if age > max_age {
-            return Err(SdkError::PriceTooOld);
-        }
-        Ok(price)
+        self.price_ignoring_age()?.no_older_than(now, max_age)
     }
 
-    /// The price regardless of its age, `None` if the Feed has never been updated.
-    pub fn price_ignoring_age(&self) -> Option<FeedPrice> {
+    /// The price regardless of its age. Fails with `NeverUpdated` for a Feed
+    /// never updated.
+    pub fn price_ignoring_age(&self) -> Result<FeedPrice, SdkError> {
         let aggregated_ts = self.feed.aggregated_ts();
         if aggregated_ts == 0 {
-            return None;
+            return Err(SdkError::NeverUpdated);
         }
-        Some(FeedPrice {
+        Ok(FeedPrice {
             value: self.feed.price(),
             decimals: self.feed.decimals,
             aggregated_ts,

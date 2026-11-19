@@ -9,7 +9,17 @@ repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[features]
+default = ["solana-v3"]
+# Select the Solana 3.x or 4.x crates used by anchor-lang, forwarded to its
+# features of the same names. Enable exactly one, the same as on anchor-lang.
+solana-v3 = ["anchor-lang/solana-v3"]
+solana-v4 = ["anchor-lang/solana-v4"]
+idl-build = ["anchor-lang/idl-build"]
+
 [dependencies]
+anchor-lang = { version = "1", default-features = false }
+atlas-push-oracle-interface = { workspace = true }
 atlas-push-oracle-sdk = { workspace = true }
 
 [lints]

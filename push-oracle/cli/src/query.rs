@@ -8,7 +8,7 @@ use {
         state::{Config, Pod},
         ADDRESS_LEN,
     },
-    atlas_push_oracle_sdk::{feed_address, FeedAccount, FeedId},
+    atlas_push_oracle_sdk::{feed_address, FeedAccount, FeedId, SdkError},
     solana_address::Address,
     solana_rpc_client::rpc_client::RpcClient,
 };
@@ -63,9 +63,13 @@ pub fn show_feed(rpc: &RpcClient, feed_id: FeedId) -> Result<()> {
         "Description  {}",
         feed.description().unwrap_or("<not UTF-8>")
     );
-    let Some(price) = feed.price_ignoring_age() else {
-        println!("Price        never updated");
-        return Ok(());
+    let price = match feed.price_ignoring_age() {
+        Ok(price) => price,
+        Err(SdkError::NeverUpdated) => {
+            println!("Price        never updated");
+            return Ok(());
+        }
+        Err(error) => bail!("Failed to read the price of the Feed {address}: {error}"),
     };
     println!(
         "Price        {} (value {}, decimals {})",

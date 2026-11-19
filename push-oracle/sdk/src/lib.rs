@@ -7,10 +7,15 @@
 //! ```
 //! use atlas_push_oracle_sdk::{FeedAccount, FeedId, FeedPrice, SdkError};
 //!
+//! const BTC_USD: FeedId = FeedId::new(1);
+//! /// Oldest accepted price, in seconds.
+//! const MAX_AGE: u64 = 120;
+//!
 //! fn btc_price(account_owner: &[u8; 32], data: &[u8], now: i64) -> Result<FeedPrice, SdkError> {
-//!     let feed = FeedAccount::load(account_owner, data, FeedId::new(1))?;
-//!     // At most 120 seconds old, real price = value / 10^decimals
-//!     feed.price_no_older_than(now, 120)
+//!     let feed = FeedAccount::load(account_owner, data, BTC_USD)?;
+//!     let price = feed.price_no_older_than(now, MAX_AGE)?;
+//!     // Real price: price.value / 10^price.decimals
+//!     Ok(price)
 //! }
 //! ```
 //!

@@ -26,7 +26,7 @@ fn loads_feed() {
     let data = feed_data();
     let feed = load(&data);
     assert_eq!(feed.feed_id(), FEED_ID);
-    assert_eq!(feed.price_ignoring_age(), Some(expected_price()));
+    assert_eq!(feed.price_ignoring_age(), Ok(expected_price()));
 }
 
 #[test]
@@ -140,6 +140,14 @@ fn counts_negative_now_as_age_0() {
 }
 
 #[test]
+fn checks_age_of_feed_price() {
+    let price = expected_price();
+    assert_eq!(price.no_older_than(NOW, 30), Ok(price));
+    assert_eq!(price.no_older_than(NOW, 29), Err(SdkError::PriceTooOld));
+    assert_eq!(price.no_older_than(AGGREGATED_TS as i64 - 10, 0), Ok(price));
+}
+
+#[test]
 fn rejects_never_updated_feed() {
     let data = never_updated_feed_data();
     let feed = load(&data);
@@ -147,7 +155,7 @@ fn rejects_never_updated_feed() {
         feed.price_no_older_than(NOW, u64::MAX),
         Err(SdkError::NeverUpdated)
     );
-    assert_eq!(feed.price_ignoring_age(), None);
+    assert_eq!(feed.price_ignoring_age(), Err(SdkError::NeverUpdated));
 }
 
 #[test]

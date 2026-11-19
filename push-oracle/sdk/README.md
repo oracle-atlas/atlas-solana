@@ -52,10 +52,8 @@ let price = btc_price(&account.owner.to_bytes(), &data, now)
 Passing the Atlas program ID instead makes the owner check always succeed, in
 which case an account holding forged Feed data would be accepted as the Feed.
 
-Anchor support will be provided by a dedicated crate,
-`atlas-push-oracle-anchor`. Until then, Anchor programs can use this SDK as
-shown for `solana-program`, since Anchor accounts expose the same
-`AccountInfo`.
+Anchor programs should use [`atlas-push-oracle-anchor`](../anchor), which
+provides the Feed as `Account<'info, AtlasFeed>`.
 
 Complete programs with tests are available for both frameworks:
 [`examples/pinocchio-consumer`](examples/pinocchio-consumer) and
@@ -86,9 +84,9 @@ the Clock `unix_timestamp`, and `max_age` is in seconds.
 - A price older than `max_age` returns `PriceTooOld`.
 - A Feed that has been created but never updated returns `NeverUpdated`.
 
-`price_ignoring_age()` returns the price without checking its age, or `None`
-for a Feed that has never been updated. It is intended for callers that
-validate the timestamps themselves.
+`price_ignoring_age()` returns the price without checking its age, and also
+returns `NeverUpdated` for a Feed that has never been updated. It is intended
+for callers that validate the timestamps themselves.
 
 ## API
 
@@ -101,6 +99,7 @@ validate the timestamps themselves.
 | `FeedAccount::price_ignoring_age` | Returns the price without an age check |
 | `FeedAccount::feed_id`, `description` | Return the Feed's ID and description, such as `BTC/USD` |
 | `FeedPrice` | Price with `value`, `decimals`, `aggregated_ts`, `onchain_ts` and `onchain_slot` |
+| `FeedPrice::no_older_than` | Returns the price if it is not older than the maximum age |
 | `SdkError` | Errors returned by the functions above |
 
 ## Errors
