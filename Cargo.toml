@@ -5,6 +5,7 @@ members = [
     "push-oracle/interface",
     "push-oracle/sdk",
     "push-oracle/anchor",
+    "push-oracle/anchor/examples/consumer",
     "push-oracle/cli",
     "push-oracle/sdk/examples/native-consumer",
     "push-oracle/sdk/examples/pinocchio-consumer",
@@ -34,6 +35,7 @@ litesvm = "=0.18.2"
 # (`cargo publish` refuses path-only dependencies).
 atlas-push-oracle-interface = { path = "push-oracle/interface" }
 atlas-push-oracle-sdk = { path = "push-oracle/sdk" }
+atlas-push-oracle-anchor = { path = "push-oracle/anchor" }
 atlas-pull-verifier-interface = { path = "pull-verifier/interface" }
 atlas-pull-verifier-sdk = { path = "pull-verifier/sdk" }
 

@@ -52,17 +52,21 @@ jobs:
             atlas-push-oracle-sdk-native-consumer \
             atlas-push-oracle-sdk-pinocchio-consumer \
             atlas-push-oracle-anchor \
+            atlas-push-oracle-anchor-consumer \
             atlas-pull-verifier-interface \
             atlas-pull-verifier-sdk \
             atlas-pull-verifier-anchor; do
             just lint "$crate"
           done
+          # AtlasFeed's IdlBuild impl, compiled only for an IDL build
+          cargo check -p atlas-push-oracle-anchor-consumer --features idl-build
 
       - name: Test
         run: |
           just test atlas-push-oracle
           just test atlas-push-oracle-sdk-native-consumer
           just test atlas-push-oracle-sdk-pinocchio-consumer
+          just test atlas-push-oracle-anchor-consumer
           cargo test -p atlas-push-oracle-interface -p atlas-push-oracle-cli -p atlas-push-oracle-sdk --all-features
           # Once per Solana crate version, as solana-v3 and solana-v4 are mutually exclusive
           cargo test -p atlas-push-oracle-anchor

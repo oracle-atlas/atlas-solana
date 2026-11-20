@@ -1,0 +1,37 @@
+[package]
+name = "atlas-push-oracle-anchor-consumer"
+description = "Example Anchor program reading an Atlas Push Oracle price with the Anchor adapter"
+license = "MIT"
+publish = false
+version = "0.0.0"
+edition.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+# Checked by Anchor's macros, declared so the `unexpected_cfgs` lint accepts them.
+[features]
+anchor-debug = []
+cpi = ["no-entrypoint"]
+custom-heap = []
+custom-panic = []
+no-entrypoint = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "atlas-push-oracle-anchor/idl-build"]
+
+[dependencies]
+anchor-lang = "1"
+atlas-push-oracle-anchor = { workspace = true }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+atlas-push-oracle-interface = { workspace = true }
+atlas-push-oracle-sdk = { workspace = true, features = ["client"] }
+mollusk-svm = { workspace = true }
+solana-account = "4.3"
+solana-address = "2"
+solana-instruction = "3.2"
+solana-program-error = "3"
