@@ -14,6 +14,21 @@ a maximum age.
 > program is in testing, and its address will change before the mainnet
 > release.
 
+## Installation
+
+```sh
+cargo add atlas-push-oracle-sdk
+```
+
+Anchor programs install [`atlas-push-oracle-anchor`](../anchor) instead.
+
+Off-chain code enables the `client` feature for the
+[off-chain helpers](#off-chain-helpers):
+
+```sh
+cargo add atlas-push-oracle-sdk --features client
+```
+
 ## Reading a price
 
 A price is read in two steps: load the Feed, then read its price with a
