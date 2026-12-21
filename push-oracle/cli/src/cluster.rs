@@ -71,7 +71,7 @@ mod tests {
 
     #[test]
     fn program_id_matches_its_address() {
-        let address = Address::from_str("J8u7gVafu4yji2d4WJHSzsgAg2yP1FKMiaY8mLXzHqYC")
+        let address = Address::from_str("At1asKartCeRPxYX2yYJCaxdvByLYUAomW8ij2K2NU7")
             .expect("Failed to parse the program address");
         assert_eq!(address, PROGRAM_ID);
     }

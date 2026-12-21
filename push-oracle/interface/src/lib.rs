@@ -26,11 +26,10 @@ pub mod discriminator {
 pub mod program_id {
     use crate::ADDRESS_LEN;
 
-    /// `J8u7gVafu4yji2d4WJHSzsgAg2yP1FKMiaY8mLXzHqYC`, the devnet test deployment,
-    /// standing in until the release address replaces it.
+    /// `At1asKartCeRPxYX2yYJCaxdvByLYUAomW8ij2K2NU7`.
     pub const ID: [u8; ADDRESS_LEN] = [
-        254, 156, 171, 149, 4, 59, 229, 231, 244, 132, 16, 98, 161, 88, 202, 15, 199, 252, 52, 40,
-        221, 150, 153, 231, 187, 58, 118, 241, 199, 109, 207, 97,
+        2, 135, 231, 144, 134, 210, 107, 246, 104, 7, 57, 101, 211, 178, 74, 172, 33, 145, 240, 52,
+        108, 217, 171, 191, 23, 155, 96, 1, 75, 211, 83, 0,
     ];
 }
 

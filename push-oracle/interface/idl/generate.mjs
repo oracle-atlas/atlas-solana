@@ -15,7 +15,7 @@ import {
 } from 'codama';
 
 // The same address as `program_id::ID` in the interface crate.
-const PROGRAM_ID = 'J8u7gVafu4yji2d4WJHSzsgAg2yP1FKMiaY8mLXzHqYC';
+const PROGRAM_ID = 'At1asKartCeRPxYX2yYJCaxdvByLYUAomW8ij2K2NU7';
 const u8 = () => numberTypeNode('u8');
 // Raw 4 bytes: tools decoding Codama IDLs may ignore a big-endian number format.
 const feedIdType = () => fixedSizeTypeNode(bytesTypeNode(), 4);

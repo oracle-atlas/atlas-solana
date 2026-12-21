@@ -5,7 +5,7 @@
   "program": {
     "kind": "programNode",
     "name": "atlasPushOracle",
-    "publicKey": "J8u7gVafu4yji2d4WJHSzsgAg2yP1FKMiaY8mLXzHqYC",
+    "publicKey": "At1asKartCeRPxYX2yYJCaxdvByLYUAomW8ij2K2NU7",
     "version": "1.0.0",
     "docs": [
       "Atlas Push Oracle: batch-updated price feeds stored in per-feed PDAs."
