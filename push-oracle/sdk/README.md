@@ -94,8 +94,10 @@ account, and deriving the PDA is unnecessary.
 `price_no_older_than(now, max_age)` then checks the age of the price. `now` is
 the Clock `unix_timestamp`, and `max_age` is in seconds.
 
-- The age is measured from the off-chain aggregation time. An aggregation time
-  later than `now`, caused by clock drift, counts as an age of 0.
+- The age is measured from `aggregated_ts` only. An `aggregated_ts` later than
+  `now`, caused by clock drift, counts as an age of 0, and `aggregated_ts` can
+  be later than `onchain_ts`. If the time since the price was written on chain
+  must also be bounded, check `onchain_ts` against `now` separately.
 - A price older than `max_age` returns `PriceTooOld`.
 - A Feed that has been created but never updated returns `NeverUpdated`.
 

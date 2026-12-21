@@ -37,6 +37,10 @@ impl FeedPrice {
     ///
     /// `now` is not checked to be positive, as the Clock time is never negative
     /// on chain. A negative `now` would count every price as age 0.
+    ///
+    /// Measures the age from `aggregated_ts` only, which can be later than
+    /// `onchain_ts`. If the time since the price was written on chain must also
+    /// be bounded, check `onchain_ts` against `now` separately.
     pub fn no_older_than(self, now: i64, max_age: u64) -> Result<Self, SdkError> {
         // A Feed's aggregation time is below 2^48, so the cast is lossless for
         // prices read from a Feed.
@@ -100,6 +104,10 @@ impl<'a> FeedAccount<'a> {
 
     /// The price, if aggregated at most `max_age` seconds before `now`, the
     /// Clock `unix_timestamp`. Fails with `NeverUpdated` or `PriceTooOld`.
+    ///
+    /// Measures the age from `aggregated_ts` only, which can be later than
+    /// `onchain_ts`. If the time since the price was written on chain must also
+    /// be bounded, check `onchain_ts` against `now` separately.
     pub fn price_no_older_than(&self, now: i64, max_age: u64) -> Result<FeedPrice, SdkError> {
         self.price_ignoring_age()?.no_older_than(now, max_age)
     }

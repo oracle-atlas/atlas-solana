@@ -32,6 +32,10 @@ impl AtlasFeed {
     /// seconds before the Clock time. Fails with `FeedIdMismatch` for another
     /// feed, `NeverUpdated` for a Feed never updated and `PriceTooOld` for an
     /// older price.
+    ///
+    /// Measures the age from `aggregated_ts` only, which can be later than
+    /// `onchain_ts`. If the time since the price was written on chain must also
+    /// be bounded, check `onchain_ts` against the Clock time separately.
     pub fn price_no_older_than(
         &self,
         clock: &Clock,

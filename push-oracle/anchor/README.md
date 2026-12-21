@@ -82,7 +82,9 @@ this point. Instead, every read takes the expected feed ID and returns
 - `price_no_older_than(&clock, max_age, feed_id)` returns the price if it was
   aggregated at most `max_age` seconds before the Clock time. It returns
   `PriceTooOld` for an older price and `NeverUpdated` for a Feed that has never
-  been updated.
+  been updated. The age is measured from `aggregated_ts` only. If the time since
+  the price was written on chain must also be bounded, check `onchain_ts`
+  against the Clock time separately.
 - `price_ignoring_age(feed_id)` returns the price without checking its age. It
   also returns `NeverUpdated` for a Feed that has never been updated.
 
