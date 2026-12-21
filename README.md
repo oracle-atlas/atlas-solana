@@ -17,5 +17,7 @@ pull-verifier/   interface / sdk / anchor crates for the pull verifier
 
 ## License
 
-- `programs/`: Business Source License 1.1 (terms to be published).
-- Everything else (interfaces, SDKs, Anchor adapters): MIT, see [`LICENSE-MIT`](LICENSE-MIT).
+- `programs/atlas-push-oracle`: Business Source License 1.1, see
+  [`licenses/BUSL-PUSH-ORACLE`](licenses/BUSL-PUSH-ORACLE).
+- Everything else (interfaces, SDKs, Anchor adapters, CLI, examples): MIT, see
+  [`licenses/MIT`](licenses/MIT).
