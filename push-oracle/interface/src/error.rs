@@ -65,10 +65,10 @@ pub enum PushOracleError {
     /// The signer is not a Reporter.
     NotReporter = 25,
     /// The account passed as a Feed is not owned by this program.
-    /// Params: `feed_id(4) | address(32)`.
+    /// Params in `update_prices`: `feed_id(4) | address(32)`.
     InvalidFeedOwner = 26,
     /// The entry's feed ID differs from the one stored in the Feed account.
-    /// Params: `feed_id(4) | address(32)`.
+    /// Params in `update_prices`: `feed_id(4) | address(32)`.
     FeedIdMismatch = 27,
     /// The entry's aggregated timestamp is not after the stored one.
     /// Params: `feed_id(4) | aggregated_ts(6) | stored_ts(6)`.
@@ -82,7 +82,7 @@ pub enum PushOracleError {
     InvalidUpdateCount = 31,
     /// The account passed as a Feed is owned by this program, but its length is
     /// neither a Feed's nor a closed feed's.
-    /// Params: `feed_id(4) | address(32)`.
+    /// Params in `update_prices`: `feed_id(4) | address(32)`.
     InvalidFeedDataLength = 32,
     /// The refund recipient is the Feed being closed.
     RecipientIsFeed = 33,
