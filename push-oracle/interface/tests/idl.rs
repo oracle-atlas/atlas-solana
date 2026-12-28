@@ -50,7 +50,7 @@ const ERRORS: [PushOracleError; 36] = [
     InvalidClockSysvar,
     InvalidUpdateCount,
     InvalidFeedDataLength,
-    RecipientIsFeed,
+    InvalidRecipient,
     InvalidRentSysvar,
     InvalidFeedDiscriminator,
 ];
@@ -92,7 +92,7 @@ const fn position(error: PushOracleError) -> usize {
         InvalidClockSysvar => 30,
         InvalidUpdateCount => 31,
         InvalidFeedDataLength => 32,
-        RecipientIsFeed => 33,
+        InvalidRecipient => 33,
         InvalidRentSysvar => 34,
         InvalidFeedDiscriminator => 35,
     }

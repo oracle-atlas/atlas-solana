@@ -84,8 +84,8 @@ pub enum PushOracleError {
     /// neither a Feed's nor a closed feed's.
     /// Params in `update_prices`: `feed_id(4) | address(32)`.
     InvalidFeedDataLength = 32,
-    /// The refund recipient is the Feed being closed.
-    RecipientIsFeed = 33,
+    /// The refund recipient is owned by this program, like the Config or a Feed.
+    InvalidRecipient = 33,
     /// The account passed as the Rent sysvar has the wrong address.
     InvalidRentSysvar = 34,
     /// The account passed as a Feed has a Feed's or closed record's length but

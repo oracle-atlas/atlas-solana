@@ -941,7 +941,7 @@
             "isSigner": false,
             "isOptional": false,
             "docs": [
-              "Receives the refund, an existing rent-exempt account."
+              "Receives the refund, an existing rent-exempt account not owned by this program."
             ]
           }
         ],
@@ -1284,9 +1284,9 @@
       },
       {
         "kind": "errorNode",
-        "name": "recipientIsFeed",
+        "name": "invalidRecipient",
         "code": 33,
-        "message": "The refund recipient is the Feed being closed."
+        "message": "The refund recipient is owned by this program, like the Config or a Feed."
       },
       {
         "kind": "errorNode",

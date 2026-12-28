@@ -207,12 +207,43 @@ fn rejects_wrong_rent_sysvar_address() {
 }
 
 #[test]
-fn rejects_feed_as_recipient() {
+fn rejects_feed_being_closed_as_recipient() {
     let mut case = Case::valid_close();
     case.metas[RECIPIENT_INDEX].pubkey = feed_address(FEED_ID);
-    // The recipient's own account is no longer referenced.
+    // `RECIPIENT` is no longer used, so drop its account.
     case.accounts.pop();
-    case.expect_err(PushOracleError::RecipientIsFeed);
+    case.expect_err(PushOracleError::InvalidRecipient);
+}
+
+#[test]
+fn rejects_config_as_recipient() {
+    let mut case = Case::valid_close();
+    case.metas[RECIPIENT_INDEX].pubkey = config_address();
+    // `RECIPIENT` is no longer used, so drop its account.
+    case.accounts.pop();
+    case.expect_err(PushOracleError::InvalidRecipient);
+}
+
+#[test]
+fn rejects_closed_feed_as_recipient() {
+    let mut case = Case::valid_close();
+    case.replace(
+        RECIPIENT_INDEX,
+        feed_address(OTHER_FEED_ID),
+        closed_feed_account(),
+    );
+    case.expect_err(PushOracleError::InvalidRecipient);
+}
+
+#[test]
+fn rejects_open_feed_as_recipient() {
+    let mut case = Case::valid_close();
+    case.replace(
+        RECIPIENT_INDEX,
+        feed_address(OTHER_FEED_ID),
+        feed_account(OTHER_FEED_ID, CLOCK_TS),
+    );
+    case.expect_err(PushOracleError::InvalidRecipient);
 }
 
 #[test]

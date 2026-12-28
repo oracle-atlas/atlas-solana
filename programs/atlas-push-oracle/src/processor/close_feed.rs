@@ -7,7 +7,7 @@
 //! 1. Config PDA  — read-only
 //! 2. Rent sysvar — read-only
 //! 3. Feed PDA    — writable
-//! 4. Recipient   — writable, receives the refund, may be the Owner
+//! 4. Recipient   — writable, receives the refund, not owned by this program
 //!
 //! The Feed shrinks to the 1-byte closed record, which keeps its PDA from being
 //! created or updated again. It keeps the minimum balance for that length, the
@@ -50,10 +50,10 @@ pub fn process(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) 
     if rent.address() != &RENT_ID {
         return Err(custom(PushOracleError::InvalidRentSysvar));
     }
-    // Refunding the Feed itself would leave the lamports stuck in the closed
-    // record, while the event reports them as refunded.
-    if recipient.address() == feed.address() {
-        return Err(custom(PushOracleError::RecipientIsFeed));
+    // A refund to the Config or a closed Feed could never be withdrawn.
+    // Open Feeds are rejected too, to keep the check simple.
+    if recipient.owned_by(program_id) {
+        return Err(custom(PushOracleError::InvalidRecipient));
     }
 
     // SAFETY: `config` is last used in the Owner check below, before any

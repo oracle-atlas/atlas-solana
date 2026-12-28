@@ -82,7 +82,7 @@ const errors = [
   ['invalidClockSysvar', 'The account passed as the Clock sysvar has the wrong address.'],
   ['invalidUpdateCount', 'The update count is 0 or does not match the instruction data length.'],
   ['invalidFeedDataLength', "The Feed account is owned by this program but has neither a Feed's nor a closed record's length."],
-  ['recipientIsFeed', 'The refund recipient is the Feed being closed.'],
+  ['invalidRecipient', 'The refund recipient is owned by this program, like the Config or a Feed.'],
   ['invalidRentSysvar', 'The account passed as the Rent sysvar has the wrong address.'],
   ['invalidFeedDiscriminator', "The account passed as a Feed has a Feed's or closed record's length but the wrong discriminator."],
 ].map(([name, message], code) => errorNode({ name, code, message }));
@@ -212,7 +212,7 @@ const program = programNode({
         configAccount(false),
         sysvar('rentSysvar', 'SysvarRent111111111111111111111111111111111', ['Rent sysvar.']),
         instructionAccountNode({ name: 'feed', isWritable: true, isSigner: false, docs: ['Feed PDA.'], defaultValue: pdaValueNode(pdaLinkNode('feed'), [pdaSeedValueNode('feedId', argumentValueNode('feedId'))]) }),
-        instructionAccountNode({ name: 'recipient', isWritable: true, isSigner: false, docs: ['Receives the refund, an existing rent-exempt account.'] }),
+        instructionAccountNode({ name: 'recipient', isWritable: true, isSigner: false, docs: ['Receives the refund, an existing rent-exempt account not owned by this program.'] }),
       ],
       arguments: [
         discriminatorArg(6),
