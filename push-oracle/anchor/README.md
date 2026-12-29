@@ -9,9 +9,8 @@ read of its price takes the expected feed ID. The adapter re-exports `FeedId`,
 `FeedPrice`, `SdkError` and `PROGRAM_ID`, so programs do not need to depend on
 the SDK directly.
 
-> **Pre-release (0.0.x).** The adapter is not yet published to crates.io. The
-> program is in testing, and its address will change before the mainnet
-> release.
+> **Pre-release (0.0.x).** The adapter is not yet published to crates.io, and the
+> program is still in testing.
 
 ## Installation
 
@@ -42,7 +41,7 @@ use {
 };
 
 const BTC_USD: FeedId = FeedId::new(1);
-/// Oldest accepted price, in seconds.
+/// Maximum age of the price since its aggregation, in seconds.
 const MAX_AGE: u64 = 120;
 
 #[derive(Accounts)]

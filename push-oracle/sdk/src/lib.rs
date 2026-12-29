@@ -8,7 +8,7 @@
 //! use atlas_push_oracle_sdk::{FeedAccount, FeedId, FeedPrice, SdkError};
 //!
 //! const BTC_USD: FeedId = FeedId::new(1);
-//! /// Oldest accepted price, in seconds.
+//! /// Maximum age of the price since its aggregation, in seconds.
 //! const MAX_AGE: u64 = 120;
 //!
 //! fn btc_price(account_owner: &[u8; 32], data: &[u8], now: i64) -> Result<FeedPrice, SdkError> {

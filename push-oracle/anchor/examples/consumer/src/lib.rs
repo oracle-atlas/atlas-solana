@@ -14,7 +14,7 @@ declare_id!("6iRj7eWeJeMA7KvtErw38Cj6cVgkR1Wu54SahNUArCcb");
 
 /// The only feed this program accepts, fixed so callers cannot pass another.
 const BTC_USD: FeedId = FeedId::new(1024);
-/// Oldest price accepted, in seconds.
+/// Maximum age of the price since its aggregation, in seconds.
 const MAX_AGE: u64 = 120;
 
 #[program]

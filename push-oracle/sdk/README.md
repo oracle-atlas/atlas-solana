@@ -10,9 +10,8 @@ version of Pinocchio and `solana-program`. Reads are checked by default:
 loading a Feed verifies the account's identity, and reading its price requires
 a maximum age.
 
-> **Pre-release (0.0.x).** The SDK is not yet published to crates.io. The
-> program is in testing, and its address will change before the mainnet
-> release.
+> **Pre-release (0.0.x).** The SDK is not yet published to crates.io, and the
+> program is still in testing.
 
 ## Installation
 
@@ -38,7 +37,7 @@ maximum age. `now` is the Clock `unix_timestamp`.
 use atlas_push_oracle_sdk::{FeedAccount, FeedId, FeedPrice, SdkError};
 
 const BTC_USD: FeedId = FeedId::new(1);
-/// Oldest accepted price, in seconds.
+/// Maximum age of the price since its aggregation, in seconds.
 const MAX_AGE: u64 = 120;
 
 fn btc_price(account_owner: &[u8; 32], data: &[u8], now: i64) -> Result<FeedPrice, SdkError> {

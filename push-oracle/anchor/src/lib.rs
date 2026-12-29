@@ -9,7 +9,7 @@
 //! use {anchor_lang::prelude::*, atlas_push_oracle_anchor::{AtlasFeed, FeedId}};
 //!
 //! const BTC_USD: FeedId = FeedId::new(1);
-//! /// Oldest accepted price, in seconds.
+//! /// Maximum age of the price since its aggregation, in seconds.
 //! const MAX_AGE: u64 = 120;
 //!
 //! #[derive(Accounts)]
