@@ -1,4 +1,5 @@
 //! Event tags and the error log tag (first byte of `sol_log_data` payloads).
+//! Integers are little-endian. Feed IDs and addresses are raw bytes.
 
 /// Batch price update: `count(1) | [feed_id(4) | aggregated_ts(6) | price(16)] × count`.
 pub const PRICES_UPDATED: u8 = 0;
