@@ -33,7 +33,7 @@ const PROGRAM_ID: Address = Address::new_from_array(atlas_push_oracle_sdk::PROGR
     about = "Administer the Atlas Push Oracle program"
 )]
 struct Cli {
-    /// Cluster of the program, whose address is taken from the interface crate.
+    /// Cluster to use.
     #[arg(short = 'c', long)]
     cluster: Cluster,
     #[command(subcommand)]
@@ -57,7 +57,7 @@ enum Command {
         /// Feed ID as decimal u32.
         feed_id: u32,
     },
-    /// Print the program address of the cluster.
+    /// Print the program address, the same on every cluster.
     ProgramId,
 }
 
@@ -106,8 +106,6 @@ struct CreateFeedArgs {
 fn main() -> Result<()> {
     let cli = Cli::parse();
     let cluster = cli.cluster;
-    // Fails on a cluster the program is not deployed on
-    let program_id = cluster.program_id()?;
     let rpc = RpcClient::new_with_commitment(cluster.rpc_url(), CommitmentConfig::confirmed());
     match cli.command {
         Command::Init(signer) => {
@@ -121,7 +119,7 @@ fn main() -> Result<()> {
         Command::Config => query::show_config(&rpc),
         Command::Feed { feed_id } => query::show_feed(&rpc, FeedId::new(feed_id)),
         Command::ProgramId => {
-            println!("{program_id}");
+            println!("{PROGRAM_ID}");
             Ok(())
         }
     }
@@ -201,4 +199,16 @@ fn read_keypair(signer: &SignerArgs, cluster: Cluster) -> Result<Keypair> {
     };
     read_keypair_file(&path)
         .map_err(|error| anyhow::anyhow!("Failed to read the keypair {}: {error}", path.display()))
+}
+
+#[cfg(test)]
+mod tests {
+    use {super::*, std::str::FromStr};
+
+    #[test]
+    fn program_id_matches_its_address() {
+        let address = Address::from_str("At1asKartCeRPxYX2yYJCaxdvByLYUAomW8ij2K2NU7")
+            .expect("Failed to parse the program address");
+        assert_eq!(address, PROGRAM_ID);
+    }
 }

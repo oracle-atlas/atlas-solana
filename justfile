@@ -38,12 +38,25 @@ bench program: (build program)
 # Example: just deploy atlas-push-oracle devnet /path/to/program-keypair.json /path/to/authority-keypair.json
 # `cluster`: devnet, testnet, mainnet-beta or an RPC URL. `upgrade_authority` signs and pays.
 # Test a program, then deploy it at the address of `program_keypair`, or upgrade it there.
-deploy program cluster program_keypair upgrade_authority: (test program)
+deploy program cluster program_keypair upgrade_authority: (_check-program-keypair program program_keypair) (test program)
     solana program deploy target/deploy/{{replace(program, '-', '_')}}.so \
         --url {{cluster}} \
         --program-id {{program_keypair}} \
         --keypair {{upgrade_authority}} \
         --upgrade-authority {{upgrade_authority}}
+
+# Fail unless `program_keypair` is for the Push Oracle's hardcoded address. Other programs have none.
+_check-program-keypair program program_keypair:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ "{{program}}" != atlas-push-oracle ]; then exit 0; fi
+    # `--cluster` is required but does not affect the address.
+    expected=$(cargo run -q -p atlas-push-oracle-cli -- --cluster devnet program-id)
+    actual=$(solana-keygen pubkey {{program_keypair}})
+    if [ "$actual" != "$expected" ]; then
+        echo "Wrong program keypair: its address is $actual, expected $expected" >&2
+        exit 1
+    fi
 
 # Example: just push-oracle devnet config
 #          just push-oracle devnet feed 1
