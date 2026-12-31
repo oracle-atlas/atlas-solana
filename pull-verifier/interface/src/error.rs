@@ -48,6 +48,10 @@ pub enum PullVerifierError {
     NewThresholdIsCurrentThreshold = 19,
     /// The new Owner is already the Owner.
     NewOwnerIsCurrentOwner = 20,
+    /// The `paused` flag is neither 0 nor 1.
+    InvalidPausedFlag = 21,
+    /// The new `paused` flag is the same as the current one.
+    NewPausedIsCurrentPaused = 22,
 }
 
 impl PullVerifierError {

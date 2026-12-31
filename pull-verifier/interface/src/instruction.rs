@@ -10,6 +10,8 @@ pub const REMOVE_SIGNER: u8 = 3;
 pub const TRANSFER_OWNER: u8 = 4;
 /// Set the minimum number of signatures per payload.
 pub const SET_THRESHOLD: u8 = 5;
+/// Pause or resume all verification.
+pub const SET_PAUSED: u8 = 6;
 
 /// Data length of `initialize`: `tag` only.
 pub const INITIALIZE_LEN: usize = 1;
@@ -22,3 +24,6 @@ pub const REMOVE_SIGNER_LEN: usize = 21;
 pub const TRANSFER_OWNER_LEN: usize = 33;
 /// Data length of `set_threshold`: `tag | threshold(1)`.
 pub const SET_THRESHOLD_LEN: usize = 2;
+/// Data length of `set_paused`: `tag | paused(1)`. `paused` is 1 to pause, 0 to
+/// resume.
+pub const SET_PAUSED_LEN: usize = 2;

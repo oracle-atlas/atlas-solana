@@ -16,6 +16,8 @@ pub const SIGNER_REMOVED: u8 = 3;
 pub const OWNER_TRANSFERRED: u8 = 4;
 /// Threshold set: `old_threshold(1) | new_threshold(1)`.
 pub const THRESHOLD_SET: u8 = 5;
+/// Paused set: `paused(1)`, 1 if verification was paused, 0 if resumed.
+pub const PAUSED_SET: u8 = 6;
 
 /// Length of the `initialized` event.
 pub const INITIALIZED_LEN: usize = 1 + crate::ADDRESS_LEN;
@@ -27,3 +29,5 @@ pub const SIGNER_REMOVED_LEN: usize = 1 + crate::EVM_ADDRESS_LEN + 8;
 pub const OWNER_TRANSFERRED_LEN: usize = 1 + 2 * crate::ADDRESS_LEN;
 /// Length of the `threshold_set` event.
 pub const THRESHOLD_SET_LEN: usize = 1 + 2;
+/// Length of the `paused_set` event.
+pub const PAUSED_SET_LEN: usize = 1 + 1;
