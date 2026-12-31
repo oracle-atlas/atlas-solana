@@ -1,4 +1,4 @@
-# Mollusk tests load `<SBF_OUT_DIR>/atlas_push_oracle.so`. Point it at the
+# Mollusk tests load programs from `<SBF_OUT_DIR>/<name>.so`. Point it at the
 # workspace `target/deploy` produced by `cargo build-sbf`. An existing
 # `SBF_OUT_DIR` in the environment takes precedence.
 [env]

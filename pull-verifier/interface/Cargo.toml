@@ -1,6 +1,6 @@
 [package]
 name = "atlas-pull-verifier-interface"
-description = "Protocol definitions (payload format, config layout, instructions) for the Atlas Pull Verifier Solana program"
+description = "Protocol definitions (payload format, account layouts, instructions, events) for the Atlas Pull Verifier Solana program"
 readme = "README.md"
 license = "MIT"
 version = "0.0.1"

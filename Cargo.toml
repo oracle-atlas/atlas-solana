@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "programs/atlas-push-oracle",
+    "programs/atlas-pull-verifier",
     "push-oracle/interface",
     "push-oracle/sdk",
     "push-oracle/anchor",
