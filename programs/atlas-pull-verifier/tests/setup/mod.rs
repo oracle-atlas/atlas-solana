@@ -31,6 +31,12 @@ pub const RENT_EXEMPT_LAMPORTS: u64 = 1_000_000_000;
 /// Clock time in tests, in seconds.
 pub const CLOCK_TS: i64 = 1_800_000_000;
 
+/// Config Owner in the tests of Owner-only instructions.
+pub const OWNER: Address = Address::new_from_array([0x11; 32]);
+
+/// A signer address and its `active_at`.
+pub type SignerWithActiveAt = ([u8; EVM_ADDRESS_LEN], i64);
+
 /// One instruction call: data, account metas and account states.
 /// Each test file builds its valid call in `impl Case`.
 pub struct Case {
@@ -132,9 +138,8 @@ pub fn config_address() -> Address {
     Address::find_program_address(&[seeds::CONFIG], &PROGRAM_ID).0
 }
 
-/// Initialized Config account with the given signers, each an address and its
-/// `active_at`.
-pub fn config_account(owner: Address, signers: &[([u8; EVM_ADDRESS_LEN], i64)]) -> Account {
+/// Initialized Config account with the given signers.
+pub fn config_account(owner: Address, signers: &[SignerWithActiveAt]) -> Account {
     assert!(signers.len() <= MAX_SIGNERS, "Too many signers for Config");
     let mut data = vec![0; Config::LEN];
     let config =
@@ -159,10 +164,17 @@ pub fn config_account(owner: Address, signers: &[([u8; EVM_ADDRESS_LEN], i64)]) 
 }
 
 /// `count` distinct signers that are already active.
-pub fn active_signers(count: usize) -> Vec<([u8; EVM_ADDRESS_LEN], i64)> {
+pub fn active_signers(count: usize) -> Vec<SignerWithActiveAt> {
     (1..=count)
         .map(|n| ([n as u8; EVM_ADDRESS_LEN], CLOCK_TS - 1))
         .collect()
+}
+
+/// Asserts Config has exactly `expected` signers, in order, and is otherwise
+/// unchanged.
+pub fn assert_signers(result: &InstructionResult, expected: &[SignerWithActiveAt]) {
+    let config = resulting_account(result, &config_address());
+    assert_eq!(config.data, config_account(OWNER, expected).data);
 }
 
 /// Views the data of a Config account.

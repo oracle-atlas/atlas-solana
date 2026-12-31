@@ -8,8 +8,14 @@ pub const INITIALIZED: u8 = 1;
 /// Signer added: `signer(20) | active_at(8)`. `active_at` is the Clock time
 /// from which the signer is active, the time of this event if it had no delay.
 pub const SIGNER_ADDED: u8 = 2;
+/// Signer removed: `signer(20) | active_at(8)`. `active_at` is the value
+/// recorded when the signer was added, not the time of removal. If it is later
+/// than the time of this event, the signer was never active.
+pub const SIGNER_REMOVED: u8 = 3;
 
 /// Length of the `initialized` event.
 pub const INITIALIZED_LEN: usize = 1 + crate::ADDRESS_LEN;
 /// Length of the `signer_added` event.
 pub const SIGNER_ADDED_LEN: usize = 1 + crate::EVM_ADDRESS_LEN + 8;
+/// Length of the `signer_removed` event.
+pub const SIGNER_REMOVED_LEN: usize = 1 + crate::EVM_ADDRESS_LEN + 8;

@@ -7,13 +7,11 @@ use {
         error::PullVerifierError, event, instruction::ADD_SIGNER, EVM_ADDRESS_LEN, MAX_SIGNERS,
         ZERO_EVM_ADDRESS,
     },
-    mollusk_svm::result::InstructionResult,
     setup::*,
     solana_address::Address,
     solana_instruction::AccountMeta,
 };
 
-const OWNER: Address = Address::new_from_array([0x11; 32]);
 /// Signer added by the tests, not in `active_signers`.
 const NEW_SIGNER: [u8; EVM_ADDRESS_LEN] = [0xEE; EVM_ADDRESS_LEN];
 
@@ -24,7 +22,7 @@ const CONFIG_INDEX: usize = 1;
 impl Case {
     /// An `add_signer` call on a Config that already has `existing_signers`.
     fn add_signer_call(
-        existing_signers: &[([u8; EVM_ADDRESS_LEN], i64)],
+        existing_signers: &[SignerWithActiveAt],
         signer: [u8; EVM_ADDRESS_LEN],
         delay: u32,
     ) -> Self {
@@ -48,13 +46,6 @@ impl Case {
     fn valid() -> Self {
         Self::add_signer_call(&[], NEW_SIGNER, 0)
     }
-}
-
-/// Asserts Config has exactly `expected` signers, in order, and is otherwise
-/// unchanged.
-fn assert_signers(result: &InstructionResult, expected: &[([u8; EVM_ADDRESS_LEN], i64)]) {
-    let config = resulting_account(result, &config_address());
-    assert_eq!(config.data, config_account(OWNER, expected).data);
 }
 
 /// Expected `SIGNER_ADDED` event.

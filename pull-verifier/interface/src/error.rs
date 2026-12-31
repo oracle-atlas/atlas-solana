@@ -40,6 +40,8 @@ pub enum PullVerifierError {
     SignerAlreadyExists = 15,
     /// All signer slots are taken.
     SignerCapacityFull = 16,
+    /// The address to remove is not in the signer list.
+    SignerNotFound = 17,
 }
 
 impl PullVerifierError {

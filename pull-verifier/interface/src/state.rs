@@ -51,6 +51,7 @@ pub unsafe trait Pod: Sized {
 
 /// One signer slot of [`Config`].
 #[repr(C)]
+#[derive(Clone, Copy)]
 pub struct SignerEntry {
     /// EVM address of the signer.
     pub signer: [u8; EVM_ADDRESS_LEN],
