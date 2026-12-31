@@ -30,7 +30,7 @@ pub enum PullVerifierError {
     InvalidConfigAddress = 10,
     /// The Config account already exists.
     AlreadyInitialized = 11,
-    /// The all-zero address cannot be a signer.
+    /// The all-zero address cannot be a signer or the Owner.
     ZeroAddressNotAllowed = 12,
     /// The Config account has the wrong owner, length or discriminator.
     InvalidConfigAccount = 13,
@@ -46,6 +46,8 @@ pub enum PullVerifierError {
     ThresholdOutOfRange = 18,
     /// The new threshold is the same as the current one.
     NewThresholdIsCurrentThreshold = 19,
+    /// The new Owner is already the Owner.
+    NewOwnerIsCurrentOwner = 20,
 }
 
 impl PullVerifierError {

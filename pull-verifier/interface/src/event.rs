@@ -12,6 +12,8 @@ pub const SIGNER_ADDED: u8 = 2;
 /// recorded when the signer was added, not the time of removal. If it is later
 /// than the time of this event, the signer was never active.
 pub const SIGNER_REMOVED: u8 = 3;
+/// Owner transferred: `old_owner(32) | new_owner(32)`.
+pub const OWNER_TRANSFERRED: u8 = 4;
 /// Threshold set: `old_threshold(1) | new_threshold(1)`.
 pub const THRESHOLD_SET: u8 = 5;
 
@@ -21,5 +23,7 @@ pub const INITIALIZED_LEN: usize = 1 + crate::ADDRESS_LEN;
 pub const SIGNER_ADDED_LEN: usize = 1 + crate::EVM_ADDRESS_LEN + 8;
 /// Length of the `signer_removed` event.
 pub const SIGNER_REMOVED_LEN: usize = 1 + crate::EVM_ADDRESS_LEN + 8;
+/// Length of the `owner_transferred` event.
+pub const OWNER_TRANSFERRED_LEN: usize = 1 + 2 * crate::ADDRESS_LEN;
 /// Length of the `threshold_set` event.
 pub const THRESHOLD_SET_LEN: usize = 1 + 2;

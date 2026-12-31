@@ -26,6 +26,8 @@ pub mod seeds {
 
 /// Length of a Solana address (public key) in bytes.
 pub const ADDRESS_LEN: usize = 32;
+/// The all-zero Solana address (the System Program ID). Cannot be the Owner.
+pub const ZERO_ADDRESS: [u8; ADDRESS_LEN] = [0; ADDRESS_LEN];
 /// Length of an EVM address in bytes. Signers are identified by EVM addresses.
 pub const EVM_ADDRESS_LEN: usize = 20;
 /// The all-zero EVM address. Marks an empty signer slot and cannot be a signer.
