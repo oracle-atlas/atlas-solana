@@ -1,7 +1,7 @@
-//! Event tags (first byte of `sol_log_data` payloads).
+//! Event tags and the error log tag (first byte of `sol_log_data` payloads).
 //!
-//! Each tag equals the tag of the instruction that emits it. Never change or
-//! reuse a tag.
+//! Each event tag equals the tag of the instruction that emits it. `verify` emits
+//! no event. Never change or reuse a tag.
 
 /// Initialized: `owner(32)`.
 pub const INITIALIZED: u8 = 1;
@@ -18,6 +18,9 @@ pub const OWNER_TRANSFERRED: u8 = 4;
 pub const THRESHOLD_SET: u8 = 5;
 /// Paused set: `paused(1)`, 1 if verification was paused, 0 if resumed.
 pub const PAUSED_SET: u8 = 6;
+/// Error log tag, not an event. Written before an instruction fails:
+/// `0xFF | error_code(4 LE) | error-specific params`.
+pub const ERROR: u8 = 0xFF;
 
 /// Length of the `initialized` event.
 pub const INITIALIZED_LEN: usize = 1 + crate::ADDRESS_LEN;

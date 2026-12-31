@@ -1,6 +1,10 @@
 //! Program error codes, for the Atlas team's diagnostics.
 //!
 //! Codes are sequential from 0. Never change or reuse a code, only append.
+//! Errors documented with params write an error log before failing:
+//! `0xFF | code(4 LE) | params` ([`crate::event::ERROR`]). `sig_index(1)` is the
+//! position of the failing signature in the payload, from 0, and `signer(20)`
+//! the address recovered from it.
 
 /// Atlas Pull Verifier program errors (returned as `ProgramError::Custom(code)`).
 #[repr(u32)]
@@ -52,6 +56,33 @@ pub enum PullVerifierError {
     InvalidPausedFlag = 21,
     /// The new `paused` flag is the same as the current one.
     NewPausedIsCurrentPaused = 22,
+    /// Verification is paused.
+    VerificationPaused = 23,
+    /// The feed count is 0.
+    InvalidFeedCount = 24,
+    /// The payload is too short for its feed count, or the bytes after the feeds
+    /// are not a whole number of signatures.
+    InvalidPayloadLength = 25,
+    /// The number of signatures is not in `threshold..=MAX_SIGNATURES`.
+    InvalidSignatureCount = 26,
+    /// `v` of a signature is neither 27 nor 28.
+    /// Params: `sig_index(1)`.
+    InvalidRecoveryId = 27,
+    /// `s` of a signature is in the upper half of the curve order.
+    /// Params: `sig_index(1)`.
+    HighSSignature = 28,
+    /// No public key can be recovered from a signature.
+    /// Params: `sig_index(1)`.
+    InvalidSignature = 29,
+    /// The recovered address is not in the signer list.
+    /// Params: `sig_index(1) | signer(20)`.
+    SignerNotAuthorized = 30,
+    /// The recovered signer is in the list but not yet active.
+    /// Params: `sig_index(1) | signer(20)`.
+    SignerNotYetActive = 31,
+    /// An earlier signature in the payload is from the same signer.
+    /// Params: `sig_index(1) | signer(20)`.
+    DuplicateSigner = 32,
 }
 
 impl PullVerifierError {

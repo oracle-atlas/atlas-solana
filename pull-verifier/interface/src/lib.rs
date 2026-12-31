@@ -1,13 +1,14 @@
 //! Protocol definitions for the Atlas Pull Verifier Solana program.
 //!
-//! All multi-byte integers are little-endian. Signers are 20-byte EVM
-//! addresses, stored as raw bytes.
+//! Multi-byte integers are little-endian, except `r` and `s` of signatures,
+//! which are big-endian. Signers are 20-byte EVM addresses, stored as raw bytes.
 #![no_std]
 #![deny(missing_docs)]
 
 pub mod error;
 pub mod event;
 pub mod instruction;
+pub mod payload;
 pub mod state;
 
 /// Account discriminators (first byte of every program-owned account).

@@ -1,8 +1,8 @@
 # atlas-pull-verifier-interface
 
-Protocol definitions for the **Atlas Pull Verifier** Solana program: account
-discriminators, account layouts (field offsets and lengths), PDA seeds,
-instruction and event encodings, and error codes.
+Protocol definitions for the **Atlas Pull Verifier** Solana program: signed
+payload format, account discriminators, account layouts, PDA seeds, instruction
+and event encodings, and error codes.
 
 This crate contains no logic and has no dependencies (`no_std`). It is the
 single source of truth shared by the on-chain program and

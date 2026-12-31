@@ -1,5 +1,7 @@
 //! Instruction tags (first byte of instruction data) and data lengths.
 
+/// Verify a signed price payload: `tag | payload`, see [`crate::payload`].
+pub const VERIFY: u8 = 0;
 /// One-time initialization by the upgrade authority.
 pub const INITIALIZE: u8 = 1;
 /// Add a signer, active at once or after a delay.
