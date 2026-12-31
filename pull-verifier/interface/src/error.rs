@@ -1,0 +1,41 @@
+//! Program error codes, for the Atlas team's diagnostics.
+//!
+//! Codes are sequential from 0. Never change or reuse a code, only append.
+
+/// Atlas Pull Verifier program errors (returned as `ProgramError::Custom(code)`).
+#[repr(u32)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PullVerifierError {
+    /// Unknown instruction tag, or empty instruction data.
+    InvalidInstruction = 0,
+    /// Instruction data length does not match the instruction.
+    InvalidInstructionDataLength = 1,
+    /// Number of accounts does not match the instruction.
+    InvalidAccountCount = 2,
+    /// A required signer did not sign.
+    MissingSignature = 3,
+    /// An account that must be writable is not.
+    AccountNotWritable = 4,
+    /// The account passed as the System Program has the wrong address.
+    InvalidSystemProgram = 5,
+    /// The Program account's address is not this program's ID.
+    InvalidProgramAccount = 6,
+    /// The ProgramData account is not the one recorded in the Program account.
+    InvalidProgramDataAddress = 7,
+    /// The program has no upgrade authority.
+    ProgramNotUpgradeable = 8,
+    /// The signer is not the program's upgrade authority.
+    NotUpgradeAuthority = 9,
+    /// The Config account is not the canonical Config PDA.
+    InvalidConfigAddress = 10,
+    /// The Config account already exists.
+    AlreadyInitialized = 11,
+}
+
+impl PullVerifierError {
+    /// Numeric error code.
+    #[inline(always)]
+    pub const fn code(self) -> u32 {
+        self as u32
+    }
+}

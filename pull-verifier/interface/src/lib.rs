@@ -1,5 +1,34 @@
-//! Protocol definitions (payload format, config layout, instructions) for the Atlas Pull Verifier Solana program.
+//! Protocol definitions for the Atlas Pull Verifier Solana program.
 //!
-//! Pre-release placeholder: the Atlas Pull Verifier is under design and this
-//! crate does not contain a usable API yet.
+//! All multi-byte integers are little-endian. Signers are 20-byte EVM
+//! addresses, stored as raw bytes.
 #![no_std]
+#![deny(missing_docs)]
+
+pub mod error;
+pub mod event;
+pub mod instruction;
+pub mod state;
+
+/// Account discriminators (first byte of every program-owned account).
+pub mod discriminator {
+    /// Uninitialized / invalid.
+    pub const UNINITIALIZED: u8 = 0;
+    /// Global configuration.
+    pub const CONFIG: u8 = 1;
+}
+
+/// PDA seeds.
+pub mod seeds {
+    /// Seed of the single Config PDA: `[b"config"]`.
+    pub const CONFIG: &[u8] = b"config";
+}
+
+/// Length of a Solana address (public key) in bytes.
+pub const ADDRESS_LEN: usize = 32;
+/// Length of an EVM address in bytes. Signers are identified by EVM addresses.
+pub const EVM_ADDRESS_LEN: usize = 20;
+/// Maximum number of signers in Config, including those not yet active.
+pub const MAX_SIGNERS: usize = 20;
+/// Minimum number of signatures per payload, as set by `initialize`.
+pub const INITIAL_THRESHOLD: u8 = 3;

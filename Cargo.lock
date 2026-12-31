@@ -750,6 +750,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "atlas-pull-verifier"
+version = "0.1.0"
+dependencies = [
+ "atlas-pull-verifier-interface",
+ "base64 0.22.1",
+ "bincode",
+ "mollusk-svm",
+ "pinocchio",
+ "pinocchio-system",
+ "solana-account",
+ "solana-address 2.7.0",
+ "solana-instruction 3.5.1",
+ "solana-loader-v3-interface 7.0.0",
+ "solana-program-error",
+ "solana-sdk-ids",
+ "solana-svm-log-collector",
+]
+
+[[package]]
 name = "atlas-pull-verifier-anchor"
 version = "0.0.1"
 dependencies = [
