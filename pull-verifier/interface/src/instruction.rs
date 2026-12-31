@@ -6,6 +6,8 @@ pub const INITIALIZE: u8 = 1;
 pub const ADD_SIGNER: u8 = 2;
 /// Remove a signer at once, active or not.
 pub const REMOVE_SIGNER: u8 = 3;
+/// Set the minimum number of signatures per payload.
+pub const SET_THRESHOLD: u8 = 5;
 
 /// Data length of `initialize`: `tag` only.
 pub const INITIALIZE_LEN: usize = 1;
@@ -14,3 +16,5 @@ pub const INITIALIZE_LEN: usize = 1;
 pub const ADD_SIGNER_LEN: usize = 25;
 /// Data length of `remove_signer`: `tag | signer(20)`.
 pub const REMOVE_SIGNER_LEN: usize = 21;
+/// Data length of `set_threshold`: `tag | threshold(1)`.
+pub const SET_THRESHOLD_LEN: usize = 2;

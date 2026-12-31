@@ -34,6 +34,9 @@ fn process_instruction(
         Some(&instruction::REMOVE_SIGNER) => {
             processor::remove_signer::process(program_id, accounts, data)
         }
+        Some(&instruction::SET_THRESHOLD) => {
+            processor::set_threshold::process(program_id, accounts, data)
+        }
         _ => Err(custom(PullVerifierError::InvalidInstruction)),
     }
 }

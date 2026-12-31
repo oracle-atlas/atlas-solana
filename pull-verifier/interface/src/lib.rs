@@ -34,3 +34,11 @@ pub const ZERO_EVM_ADDRESS: [u8; EVM_ADDRESS_LEN] = [0; EVM_ADDRESS_LEN];
 pub const MAX_SIGNERS: usize = 20;
 /// Minimum number of signatures per payload, as set by `initialize`.
 pub const INITIAL_THRESHOLD: u8 = 3;
+/// Lowest threshold `set_threshold` accepts.
+/// 1 lets a single signer approve a payload. The program allows it, but it is
+/// not intended for production use.
+pub const MIN_THRESHOLD: u8 = 1;
+/// Highest threshold `set_threshold` accepts.
+/// Half of `MAX_SIGNERS`, so a rotation that replaces every signer has room for
+/// the old and the new ones at the same time.
+pub const MAX_THRESHOLD: u8 = 10;

@@ -42,6 +42,10 @@ pub enum PullVerifierError {
     SignerCapacityFull = 16,
     /// The address to remove is not in the signer list.
     SignerNotFound = 17,
+    /// The threshold is not in `MIN_THRESHOLD..=MAX_THRESHOLD`.
+    ThresholdOutOfRange = 18,
+    /// The new threshold is the same as the current one.
+    NewThresholdIsCurrentThreshold = 19,
 }
 
 impl PullVerifierError {
