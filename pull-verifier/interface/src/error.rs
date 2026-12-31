@@ -30,6 +30,16 @@ pub enum PullVerifierError {
     InvalidConfigAddress = 10,
     /// The Config account already exists.
     AlreadyInitialized = 11,
+    /// The all-zero address cannot be a signer.
+    ZeroAddressNotAllowed = 12,
+    /// The Config account has the wrong owner, length or discriminator.
+    InvalidConfigAccount = 13,
+    /// The transaction signer is not the Owner recorded in Config.
+    NotOwner = 14,
+    /// The address is already in the signer list, active or not.
+    SignerAlreadyExists = 15,
+    /// All signer slots are taken.
+    SignerCapacityFull = 16,
 }
 
 impl PullVerifierError {

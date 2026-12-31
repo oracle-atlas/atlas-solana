@@ -28,6 +28,8 @@ pub mod seeds {
 pub const ADDRESS_LEN: usize = 32;
 /// Length of an EVM address in bytes. Signers are identified by EVM addresses.
 pub const EVM_ADDRESS_LEN: usize = 20;
+/// The all-zero EVM address. Marks an empty signer slot and cannot be a signer.
+pub const ZERO_EVM_ADDRESS: [u8; EVM_ADDRESS_LEN] = [0; EVM_ADDRESS_LEN];
 /// Maximum number of signers in Config, including those not yet active.
 pub const MAX_SIGNERS: usize = 20;
 /// Minimum number of signatures per payload, as set by `initialize`.

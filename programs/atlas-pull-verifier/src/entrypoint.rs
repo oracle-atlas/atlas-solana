@@ -28,6 +28,9 @@ fn process_instruction(
         Some(&instruction::INITIALIZE) => {
             processor::initialize::process(program_id, accounts, data)
         }
+        Some(&instruction::ADD_SIGNER) => {
+            processor::add_signer::process(program_id, accounts, data)
+        }
         _ => Err(custom(PullVerifierError::InvalidInstruction)),
     }
 }

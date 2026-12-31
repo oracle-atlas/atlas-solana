@@ -2,6 +2,11 @@
 
 /// One-time initialization by the upgrade authority.
 pub const INITIALIZE: u8 = 1;
+/// Add a signer, active at once or after a delay.
+pub const ADD_SIGNER: u8 = 2;
 
 /// Data length of `initialize`: `tag` only.
 pub const INITIALIZE_LEN: usize = 1;
+/// Data length of `add_signer`: `tag | signer(20) | delay(4)`. `delay` is in
+/// seconds.
+pub const ADD_SIGNER_LEN: usize = 25;

@@ -4,9 +4,11 @@
 
 use {
     atlas_pull_verifier_interface::{
+        discriminator,
         error::PullVerifierError,
         seeds,
-        state::{Config, Pod},
+        state::{Config, Pod, SignerEntry},
+        EVM_ADDRESS_LEN, INITIAL_THRESHOLD, MAX_SIGNERS,
     },
     base64::{engine::general_purpose::STANDARD, Engine},
     mollusk_svm::{
@@ -25,6 +27,9 @@ pub const PROGRAM_ID: Address = Address::new_from_array([0xA7; 32]);
 /// Balance of every account built in tests: 1 SOL, far above the rent-exempt
 /// minimum of any of them, so rent never fails a test.
 pub const RENT_EXEMPT_LAMPORTS: u64 = 1_000_000_000;
+
+/// Clock time in tests, in seconds.
+pub const CLOCK_TS: i64 = 1_800_000_000;
 
 /// One instruction call: data, account metas and account states.
 /// Each test file builds its valid call in `impl Case`.
@@ -62,11 +67,13 @@ impl Case {
     }
 }
 
-/// Creates a Mollusk instance with the program loaded and logs captured.
+/// Creates a Mollusk instance with the program loaded, logs captured and the
+/// Clock at `CLOCK_TS`.
 /// The `.so` is found via `SBF_OUT_DIR`, set in `.cargo/config.toml`.
 pub fn mollusk() -> Mollusk {
     let mut mollusk = Mollusk::new(&PROGRAM_ID, "atlas_pull_verifier");
     mollusk.logger = Some(LogCollector::new_ref());
+    mollusk.sysvars.clock.unix_timestamp = CLOCK_TS;
     mollusk
 }
 
@@ -123,6 +130,39 @@ pub fn program_data_address() -> Address {
 /// Canonical Config PDA.
 pub fn config_address() -> Address {
     Address::find_program_address(&[seeds::CONFIG], &PROGRAM_ID).0
+}
+
+/// Initialized Config account with the given signers, each an address and its
+/// `active_at`.
+pub fn config_account(owner: Address, signers: &[([u8; EVM_ADDRESS_LEN], i64)]) -> Account {
+    assert!(signers.len() <= MAX_SIGNERS, "Too many signers for Config");
+    let mut data = vec![0; Config::LEN];
+    let config =
+        Config::from_bytes_mut(&mut data).expect("Failed to view Config data, wrong length");
+    config.discriminator = discriminator::CONFIG;
+    config.threshold = INITIAL_THRESHOLD;
+    config.signer_count = signers.len() as u8;
+    for (slot, &(signer, active_at)) in config.signers.iter_mut().zip(signers) {
+        *slot = SignerEntry {
+            signer,
+            active_at: active_at.to_le_bytes(),
+        };
+    }
+    config.owner = owner.to_bytes();
+    Account {
+        lamports: RENT_EXEMPT_LAMPORTS,
+        data,
+        owner: PROGRAM_ID,
+        executable: false,
+        rent_epoch: 0,
+    }
+}
+
+/// `count` distinct signers that are already active.
+pub fn active_signers(count: usize) -> Vec<([u8; EVM_ADDRESS_LEN], i64)> {
+    (1..=count)
+        .map(|n| ([n as u8; EVM_ADDRESS_LEN], CLOCK_TS - 1))
+        .collect()
 }
 
 /// Views the data of a Config account.
